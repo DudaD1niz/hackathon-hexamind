@@ -1,4 +1,4 @@
-const CACHE_NAME = "ampara-app-v1";
+const CACHE_NAME = "alerta-lila-v3";
 const APP_SHELL = [
   "/",
   "/manifest.json",
@@ -6,7 +6,8 @@ const APP_SHELL = [
   "/static/app.js",
   "/static/icon-192.png",
   "/static/icon-512.png",
-  "/static/icon.svg"
+  "/static/icon.svg",
+  "/static/fox-agent.png"
 ];
 
 self.addEventListener("install", (event) => {

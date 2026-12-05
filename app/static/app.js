@@ -8,6 +8,7 @@ const state = {
   relation: "filho(a)",
   storyFilterMatch: true,
   previousStepBeforeStories: 1,
+  femaleVoice: null,
 };
 
 const el = (id) => document.getElementById(id);
@@ -22,13 +23,83 @@ function showToast(message) {
   }, 3200);
 }
 
+function pickFemalePtVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+
+  const femaleHints = [
+    "luciana",
+    "fernanda",
+    "maria",
+    "francisca",
+    "thalita",
+    "camila",
+    "vitoria",
+    "vitória",
+    "raquel",
+    "leticia",
+    "letícia",
+    "sofia",
+    "joana",
+    "helga",
+    "paola",
+    "heloisa",
+    "heloísa",
+    "google português",
+    "female",
+    "feminina",
+    "mulher",
+  ];
+  const maleHints = [
+    "felipe",
+    "daniel",
+    "antonio",
+    "antônio",
+    "tiago",
+    "ricardo",
+    "jorge",
+    "duarte",
+    "male",
+  ];
+
+  let bestVoice = null;
+  let bestScore = -100;
+
+  voices.forEach((voice) => {
+    const lang = (voice.lang || "").toLowerCase();
+    const name = (voice.name || "").toLowerCase();
+    if (!lang.startsWith("pt")) return;
+
+    let score = lang === "pt-br" ? 20 : 10;
+    if (femaleHints.some((hint) => name.includes(hint))) score += 50;
+    if (maleHints.some((hint) => name.includes(hint))) score -= 60;
+    if (voice.localService) score += 2;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestVoice = voice;
+    }
+  });
+
+  state.femaleVoice = bestVoice;
+  return bestVoice;
+}
+
+function setSpeakButtonState(speaking) {
+  const btn = el("btnSpeakScreen");
+  btn.classList.toggle("is-speaking", speaking);
+  const label = btn.querySelector(".voice-label");
+  if (label) {
+    label.textContent = speaking ? "Parar voz" : "Ouvir Lila";
+  }
+}
+
 function stopSpeaking() {
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
-  const btn = el("btnSpeakScreen");
-  btn.classList.remove("is-speaking");
-  btn.textContent = "🔊 Ouvir esta tela";
+  setSpeakButtonState(false);
 }
 
 function speakText(text) {
@@ -40,14 +111,19 @@ function speakText(text) {
     stopSpeaking();
     return;
   }
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "pt-BR";
-  utterance.rate = 0.92;
-  utterance.pitch = 1.0;
 
-  const btn = el("btnSpeakScreen");
-  btn.classList.add("is-speaking");
-  btn.textContent = "⏹️ Parar voz";
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voice = state.femaleVoice || pickFemalePtVoice();
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  } else {
+    utterance.lang = "pt-BR";
+  }
+  utterance.rate = 0.94;
+  utterance.pitch = 1.08;
+
+  setSpeakButtonState(true);
   utterance.onend = stopSpeaking;
   utterance.onerror = stopSpeaking;
 
@@ -64,9 +140,9 @@ function updateBottomTabs(stepNumber) {
   const activeTab =
     stepNumber === 1
       ? "home"
-      : stepNumber === 2 || stepNumber === 3
+      : stepNumber === 2
         ? "rescue"
-        : stepNumber === 4
+        : stepNumber === 3
           ? "help"
           : "stories";
 
@@ -84,12 +160,15 @@ function goToStep(stepNumber) {
   });
 
   const progressWrap = el("progressWrap");
+  const topBack = el("btnTopBack");
   if (stepNumber === 1) {
     progressWrap.hidden = true;
+    if (topBack) topBack.hidden = true;
   } else {
     progressWrap.hidden = false;
-    el("progressLabel").textContent = `Passo ${stepNumber} de 5`;
-    el("progressFill").style.width = `${stepNumber * 20}%`;
+    if (topBack) topBack.hidden = false;
+    el("progressLabel").textContent = `Etapa ${stepNumber} de 4`;
+    el("progressFill").style.width = `${stepNumber * 25}%`;
   }
   updateBottomTabs(stepNumber);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -101,7 +180,7 @@ async function initAnonymousSession() {
     const data = await res.json();
     if (data.alias) {
       state.alias = data.alias;
-      el("aliasBadge").textContent = `Você está segura e anônima como: ${data.alias}`;
+      el("aliasBadge").textContent = `Anônima como ${data.alias}`;
       el("storyAliasPreview").textContent = data.alias;
     }
   } catch {
@@ -109,7 +188,7 @@ async function initAnonymousSession() {
   }
 }
 
-function startVoiceDictation(targetTextarea, buttonEl, labelEl) {
+function startVoiceDictation(targetTextarea, buttonEl, labelEl, defaultLabel = "Falar com a Lila") {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
     showToast("Ditado por voz disponível no Chrome/Edge. Você pode digitar abaixo.");
@@ -130,7 +209,7 @@ function startVoiceDictation(targetTextarea, buttonEl, labelEl) {
     targetTextarea.value = targetTextarea.value
       ? `${targetTextarea.value} ${transcript}`
       : transcript;
-    showToast("Áudio transformado em texto!");
+    showToast("Áudio transformado em texto.");
   };
 
   recognition.onerror = () => {
@@ -139,7 +218,7 @@ function startVoiceDictation(targetTextarea, buttonEl, labelEl) {
 
   recognition.onend = () => {
     if (buttonEl) buttonEl.classList.remove("is-listening");
-    if (labelEl) labelEl.textContent = "Falar pelo microfone";
+    if (labelEl) labelEl.textContent = defaultLabel;
   };
 
   recognition.start();
@@ -209,6 +288,25 @@ async function updateWhatsappMessage() {
   }
 }
 
+function createHeartSvg() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.9");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute(
+    "d",
+    "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+  );
+  svg.appendChild(path);
+  return svg;
+}
+
 async function loadStories() {
   const query = state.storyFilterMatch ? `?scam_type=${encodeURIComponent(state.selectedType)}` : "";
   const listEl = el("storiesList");
@@ -221,7 +319,7 @@ async function loadStories() {
     listEl.innerHTML = "";
 
     if (stories.length === 0) {
-      listEl.innerHTML = "<p>Ainda não há relatos aqui. Seja a primeira a deixar um abraço!</p>";
+      listEl.innerHTML = "<p>Ainda não há relatos aqui. Seja a primeira a deixar um apoio.</p>";
       return;
     }
 
@@ -249,7 +347,8 @@ async function loadStories() {
       const hugCountSpan = document.createElement("span");
       hugCountSpan.className = "hug-count";
       hugCountSpan.textContent = String(story.hugs);
-      hugBtn.appendChild(document.createTextNode("🤗 Mandar abraço ("));
+      hugBtn.appendChild(createHeartSvg());
+      hugBtn.appendChild(document.createTextNode("Mandar abraço ("));
       hugBtn.appendChild(hugCountSpan);
       hugBtn.appendChild(document.createTextNode(")"));
 
@@ -260,7 +359,7 @@ async function loadStories() {
           const hugData = await hugRes.json();
           if (hugData.story) {
             hugCountSpan.textContent = String(hugData.story.hugs);
-            showToast("Abraço enviado com carinho!");
+            showToast("Abraço enviado com carinho.");
           }
         } finally {
           hugBtn.disabled = false;
@@ -277,36 +376,81 @@ async function loadStories() {
   }
 }
 
+async function generateRescueKit() {
+  const btn = el("btnGenerateKit");
+  const labelSpan = btn.querySelector("span");
+  btn.disabled = true;
+  if (labelSpan) labelSpan.textContent = "Lila está preparando seu plano...";
+
+  try {
+    const formData = new FormData();
+    formData.append("description", el("descriptionInput").value);
+    formData.append("scam_type", state.selectedType);
+    formData.append("minutes_ago", String(state.minutesAgo));
+    if (state.screenshotFile) {
+      formData.append("screenshot", state.screenshotFile);
+    }
+
+    const res = await fetch("/api/analyze", { method: "POST", body: formData });
+    const data = await res.json();
+    renderAnalysis(data);
+    goToStep(2);
+  } catch {
+    showToast("Erro ao gerar seu kit. Tente novamente.");
+  } finally {
+    btn.disabled = false;
+    if (labelSpan) labelSpan.textContent = "Montar meu plano com a Lila";
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initAnonymousSession();
+
+  if ("speechSynthesis" in window) {
+    pickFemalePtVoice();
+    window.speechSynthesis.addEventListener("voiceschanged", pickFemalePtVoice);
+  }
+
+  el("btnTopBack").addEventListener("click", () => {
+    if (state.currentStep === 4) {
+      goToStep(state.previousStepBeforeStories || 1);
+    } else if (state.currentStep > 1) {
+      goToStep(state.currentStep - 1);
+    }
+  });
 
   el("btnFontToggle").addEventListener("click", (e) => {
     const isLarge = document.body.classList.toggle("large-font");
     e.currentTarget.setAttribute("aria-pressed", String(isLarge));
-    e.currentTarget.textContent = isLarge ? "A- Letra Normal" : "A+ Letra Maior";
+    e.currentTarget.textContent = isLarge ? "A- Letra normal" : "A+ Letra maior";
   });
 
   el("btnSpeakScreen").addEventListener("click", () => {
     speakText(getScreenNarrationText());
   });
 
+  el("btnSpeakWelcome").addEventListener("click", () => {
+    speakText(
+      "Olá, eu sou a Lila, sua agente de proteção do Alerta Lila. Você não está sozinha e a culpa não é sua. " +
+        "Você pode falar comigo pelo microfone, enviar um print ou escolher uma opção logo abaixo que eu monto seu plano na hora."
+    );
+  });
+
   el("btnSpeakScript").addEventListener("click", () => {
     speakText(el("bankScriptText").textContent);
   });
-
-  el("btnStartNow").addEventListener("click", () => goToStep(2));
 
   el("btnJumpStories").addEventListener("click", () => {
     state.previousStepBeforeStories = 1;
     state.storyFilterMatch = false;
     el("btnFilterMatch").classList.remove("is-selected");
     el("btnFilterAll").classList.add("is-selected");
-    goToStep(5);
+    goToStep(4);
     loadStories();
   });
 
   el("btnDictate").addEventListener("click", () => {
-    startVoiceDictation(el("descriptionInput"), el("btnDictate"), el("dictateLabel"));
+    startVoiceDictation(el("descriptionInput"), el("btnDictate"), el("dictateLabel"), "Falar com a Lila");
   });
 
   el("btnDictateStory").addEventListener("click", () => {
@@ -349,31 +493,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  el("btnGenerateKit").addEventListener("click", async () => {
-    const btn = el("btnGenerateKit");
-    btn.disabled = true;
-    btn.textContent = "Preparando seu passo a passo...";
-
-    try {
-      const formData = new FormData();
-      formData.append("description", el("descriptionInput").value);
-      formData.append("scam_type", state.selectedType);
-      formData.append("minutes_ago", String(state.minutesAgo));
-      if (state.screenshotFile) {
-        formData.append("screenshot", state.screenshotFile);
-      }
-
-      const res = await fetch("/api/analyze", { method: "POST", body: formData });
-      const data = await res.json();
-      renderAnalysis(data);
-      goToStep(3);
-    } catch {
-      showToast("Erro ao gerar seu kit. Tente novamente.");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Montar meu passo a passo →";
-    }
-  });
+  el("btnGenerateKit").addEventListener("click", generateRescueKit);
 
   document.querySelectorAll("[data-prev]").forEach((btn) => {
     btn.addEventListener("click", () => goToStep(Number(btn.dataset.prev)));
@@ -389,7 +509,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!target) return;
       try {
         await navigator.clipboard.writeText(target.textContent.trim());
-        showToast("Texto copiado! Agora é só colar.");
+        showToast("Texto copiado. Agora é só colar.");
       } catch {
         showToast("Selecione o texto e copie manualmente.");
       }
@@ -411,11 +531,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   el("btnGoToStories").addEventListener("click", () => {
-    state.previousStepBeforeStories = 4;
+    state.previousStepBeforeStories = 3;
     state.storyFilterMatch = true;
     el("btnFilterMatch").classList.add("is-selected");
     el("btnFilterAll").classList.remove("is-selected");
-    goToStep(5);
+    goToStep(4);
     loadStories();
   });
 
@@ -455,7 +575,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       if (res.ok) {
         el("storyMessageInput").value = "";
-        showToast("Seu relato anônimo foi compartilhado com carinho!");
+        showToast("Seu relato anônimo foi compartilhado com carinho.");
         await loadStories();
       } else {
         const err = await res.json();
@@ -478,7 +598,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (target === "home") {
         goToStep(1);
       } else if (target === "rescue") {
-        goToStep(state.analysis ? 3 : 2);
+        if (state.analysis) {
+          goToStep(2);
+        } else {
+          await generateRescueKit();
+        }
       } else if (target === "help") {
         if (!state.analysis) {
           const res = await fetch("/api/analyze", {
@@ -492,10 +616,10 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           renderAnalysis(await res.json());
         }
-        goToStep(4);
+        goToStep(3);
       } else if (target === "stories") {
         state.previousStepBeforeStories = state.currentStep;
-        goToStep(5);
+        goToStep(4);
         loadStories();
       }
     });
@@ -536,7 +660,7 @@ function setupPwaInstall() {
       const choice = await deferredInstallPrompt.userChoice;
       if (choice.outcome === "accepted") {
         installBtn.hidden = true;
-        showToast("Ampara instalado na tela do celular!");
+        showToast("Alerta Lila instalado na tela do celular.");
       }
       deferredInstallPrompt = null;
     });
