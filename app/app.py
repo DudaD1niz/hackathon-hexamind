@@ -1,21 +1,58 @@
-from __future__ import annotations
-"""Servidor Flask do MVP Ampara — Apoio pós-golpe acessível para mulheres."""
-"""Servidor Flask do MVP Alerta Lila — apoio pós-golpe acessível para mulheres."""
+"""Servidor Flask do Alerta Lila — prevenção, chat guiado, apoio pós-golpe e comunidade."""
 
+from __future__ import annotations
 
 import os
 import sys
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, jsonify, render_template, request, send_from_directory, session
 
 APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
-from community_store import add_story, hug_story, init_db, list_stories  # noqa: E402
-from scam_engine import SCAM_CATALOG, analyze_incident, build_whatsapp_help_message  # noqa: E402
+from auth import (  # noqa: E402
+    AVATAR_CATALOG,
+    HABIT_RISKS,
+    authenticate_user,
+    get_user_by_id,
+    init_auth_db,
+    register_user,
+    update_user_profile,
+)
+from community_store import (  # noqa: E402
+    CATEGORY_NORMALIZATION,
+    add_comment,
+    add_story,
+    hug_story,
+    init_db,
+    list_stories,
+)
+from scam_engine import (  # noqa: E402
+    SCAM_CATALOG,
+    analyze_incident,
+    build_whatsapp_help_message,
+    chat_with_lila,
+)
 from utills.alias_generator import generate_anonymous_username  # noqa: E402
+
+
+def _current_session_user() -> dict | None:
+    if session.get("guest"):
+        return {
+            "alias": session.get("alias") or "Anônimo",
+            "avatar": "anonimo",
+            "mode": "guest",
+            "habits": [],
+            "pending": False,
+        }
+    user_id = session.get("user_id")
+    if isinstance(user_id, int):
+        user = get_user_by_id(user_id)
+        if user:
+            return user
+    return None
 
 
 def create_app() -> Flask:
@@ -26,8 +63,10 @@ def create_app() -> Flask:
         static_folder=str(APP_DIR / "static"),
     )
     flask_app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # 12 MB para print/áudio
+    flask_app.secret_key = os.environ.get("AMPARA_SECRET_KEY") or "alerta-lila-dev-secret-key"
 
     init_db()
+    init_auth_db()
 
     @flask_app.get("/")
     def index():
@@ -53,8 +92,80 @@ def create_app() -> Flask:
 
     @flask_app.post("/api/session")
     def create_session():
+        user = _current_session_user()
+        if user:
+            return jsonify({"alias": user["alias"], "avatar": user["avatar"], "mode": user["mode"]})
         alias = generate_anonymous_username()
         return jsonify({"alias": alias})
+
+    # ---- Autenticação por pseudônimo e modo visitante ----
+
+    @flask_app.route("/api/auth/alias", methods=["GET", "POST"])
+    def auth_alias():
+        return jsonify({"alias": generate_anonymous_username()})
+
+    @flask_app.get("/api/auth/me")
+    def auth_me():
+        user = _current_session_user()
+        return jsonify(user or {})
+
+    @flask_app.post("/api/auth/guest")
+    def auth_guest():
+        session.clear()
+        session["guest"] = True
+        session["alias"] = "Anônimo"
+        return jsonify({"alias": "Anônimo", "avatar": "anonimo", "mode": "guest", "habits": [], "pending": False})
+
+    @flask_app.post("/api/auth/register")
+    def auth_register():
+        payload = request.get_json(silent=True) or {}
+        alias = (payload.get("alias") or "").strip() or generate_anonymous_username()
+        avatar = (payload.get("avatar") or "raposa").strip()
+        password = payload.get("password") or ""
+        try:
+            user = register_user(alias=alias, avatar=avatar, password=password)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+        session.clear()
+        session["user_id"] = user["id"]
+        return jsonify(user), 201
+
+    @flask_app.post("/api/auth/login")
+    def auth_login():
+        payload = request.get_json(silent=True) or {}
+        alias = (payload.get("alias") or "").strip()
+        password = payload.get("password") or ""
+        try:
+            user = authenticate_user(alias=alias, password=password)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 401
+
+        session.clear()
+        session["user_id"] = user["id"]
+        return jsonify(user)
+
+    @flask_app.post("/api/auth/profile")
+    def auth_profile():
+        user = _current_session_user()
+        if not user or user.get("mode") == "guest":
+            return jsonify({"ok": True})
+        payload = request.get_json(silent=True) or {}
+        habits = payload.get("habits") if isinstance(payload.get("habits"), list) else []
+        updated = update_user_profile(
+            user_id=user["id"],
+            age_range=str(payload.get("age") or ""),
+            gender=str(payload.get("gender") or ""),
+            habits=[h for h in habits if isinstance(h, int)],
+        )
+        return jsonify({"ok": True, "user": updated})
+
+    @flask_app.post("/api/auth/logout")
+    def auth_logout():
+        session.clear()
+        return jsonify({"ok": True})
+
+    # ---- Triagem multimodal e chat da Lila ----
 
     @flask_app.post("/api/analyze")
     def analyze():
@@ -95,6 +206,17 @@ def create_app() -> Flask:
         )
         return jsonify(result)
 
+    @flask_app.post("/api/lila-chat")
+    def lila_chat():
+        payload = request.get_json(silent=True) or {}
+        message = str(payload.get("message") or "")
+        topic = str(payload.get("topic") or "")
+        user = _current_session_user()
+        habits_summary = ""
+        if user and user.get("habits"):
+            habits_summary = ", ".join(HABIT_RISKS[i][0] for i in user["habits"] if 0 <= h_idx(i))
+        return jsonify(chat_with_lila(message=message, topic=topic, habits_summary=habits_summary))
+
     @flask_app.post("/api/whatsapp-message")
     def whatsapp_message():
         payload = request.get_json(silent=True) or {}
@@ -121,12 +243,23 @@ def create_app() -> Flask:
             )
         )
 
+    # ---- Comunidade: relatos, registro de sites/números, curtidas/abraços e comentários ----
+
     @flask_app.get("/api/stories")
     def get_stories():
         scam_type = request.args.get("scam_type") or None
-        if scam_type and scam_type not in SCAM_CATALOG:
+        if scam_type and scam_type not in SCAM_CATALOG and scam_type not in CATEGORY_NORMALIZATION:
             scam_type = None
-        return jsonify({"stories": list_stories(scam_type=scam_type)})
+        kind = request.args.get("kind", "stories")
+        if kind not in {"stories", "registry", "all"}:
+            kind = "stories"
+        author_alias = None
+        if request.args.get("mine") == "1":
+            user = _current_session_user()
+            author_alias = user["alias"] if user else None
+            if not author_alias:
+                return jsonify({"stories": []})
+        return jsonify({"stories": list_stories(scam_type=scam_type, kind=kind, author_alias=author_alias)})
 
     @flask_app.post("/api/stories")
     def post_story():
@@ -135,23 +268,70 @@ def create_app() -> Flask:
         if len(message) < 10:
             return jsonify({"error": "Escreva ou dite uma mensagem com pelo menos 10 caracteres."}), 400
 
-        scam_type = payload.get("scam_type", "pix_transferencia")
-        if scam_type not in SCAM_CATALOG:
-            scam_type = "pix_transferencia"
+        raw_type = payload.get("scam_type", "pix_transferencia")
+        scam_type = raw_type if raw_type in CATEGORY_NORMALIZATION else "pix_transferencia"
 
-        alias = (payload.get("alias") or "").strip() or generate_anonymous_username()
-        age_band = (payload.get("age_band") or "Mulher apoiadora").strip()
-        created = add_story(alias=alias, scam_type=scam_type, message=message, age_band=age_band)
+        indicator = (payload.get("indicator") or "").strip()
+        if scam_type in {"site", "numero"} and not indicator:
+            return jsonify({"error": "Informe o endereço ou número suspeito para registrar no mural."}), 400
+
+        user = _current_session_user()
+        if user and user.get("mode") != "guest":
+            alias = user["alias"]
+            avatar = AVATAR_CATALOG.get(user.get("avatar", ""), "🦊")
+        else:
+            alias = (payload.get("alias") or "").strip() or generate_anonymous_username()
+            if alias.lower() in {"anonimo", "anônimo"}:
+                alias = generate_anonymous_username()
+            avatar = (payload.get("avatar") or "").strip()
+
+        title = (payload.get("title") or "").strip()
+        age_band = (payload.get("age_band") or payload.get("category") or "Mulher apoiadora").strip()
+
+        created = add_story(
+            alias=alias,
+            scam_type=scam_type,
+            message=message,
+            age_band=age_band,
+            title=title,
+            avatar=avatar,
+            indicator=indicator,
+        )
         return jsonify({"story": created}), 201
 
     @flask_app.post("/api/stories/<int:story_id>/hug")
+    @flask_app.post("/api/stories/<int:story_id>/like")
     def send_hug(story_id: int):
         updated = hug_story(story_id)
         if not updated:
             return jsonify({"error": "Relato não encontrado."}), 404
         return jsonify({"story": updated})
 
+    @flask_app.post("/api/stories/<int:story_id>/comments")
+    def post_comment(story_id: int):
+        payload = request.get_json(silent=True) or {}
+        message = (payload.get("message") or "").strip()
+        if not message:
+            return jsonify({"error": "Escreva uma mensagem antes de enviar."}), 400
+
+        user = _current_session_user()
+        if user and user.get("mode") != "guest":
+            alias = user["alias"]
+            avatar = AVATAR_CATALOG.get(user.get("avatar", ""), "🦉")
+        else:
+            alias = (payload.get("alias") or "").strip() or "Anônimo"
+            avatar = "🦉"
+
+        created = add_comment(story_id=story_id, alias=alias, message=message, avatar=avatar)
+        if not created:
+            return jsonify({"error": "Relato não encontrado."}), 404
+        return jsonify({"comment": created}), 201
+
     return flask_app
+
+
+def h_idx(i: int) -> bool:
+    return 0 <= i < len(HABIT_RISKS)
 
 
 app = create_app()

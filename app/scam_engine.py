@@ -416,3 +416,203 @@ def analyze_incident(
         "glossary": template["glossary"],
         "whatsapp_help": wa_help,
     }
+
+
+LILA_CHAT_MENU = [
+    {"id": "community", "label": "Quais golpes andam acontecendo mais na comunidade?"},
+    {"id": "person", "label": "Quero verificar se essa pessoa está tentando me aplicar um golpe"},
+    {"id": "message", "label": "Pode analisar essa mensagem ou print?"},
+    {"id": "data", "label": "Vazaram meus dados ou invadiram minha conta"},
+    {"id": "talk", "label": "Só quero conversar"},
+]
+
+
+def _call_gemini_chat(message: str, habits_summary: str = "") -> str | None:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key or not message.strip():
+        return None
+
+    prompt = (
+        "Você é a Lila, guia empática de segurança digital para mulheres no app Alerta Lila.\n"
+        "Responda em português do Brasil, de forma curta (3 a 5 frases), acolhedora, prática e sem jargões.\n"
+        "Nunca culpe a usuária e nunca peça senhas, códigos SMS ou dados bancários.\n"
+        "Se ela relatar que já perdeu dinheiro, teve WhatsApp clonado ou sofre chantagem, "
+        "oriente os primeiros passos seguros (canal oficial do banco/MED, B.O., guardar provas) e lembre que ela pode abrir o Plano de Resgate.\n"
+        f"{('Contexto da rotina digital: ' + habits_summary) if habits_summary else ''}\n"
+        f"Mensagem da usuária: {message.strip()}"
+    )
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-2.5-flash:generateContent?key={urllib.parse.quote(api_key)}"
+    )
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.4},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=14) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        text_out = body["candidates"][0]["content"]["parts"][0]["text"].strip()
+        return text_out or None
+    except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError, TimeoutError):
+        return None
+
+
+def chat_with_lila(
+    message: str = "",
+    topic: str = "",
+    habits_summary: str = "",
+) -> dict[str, Any]:
+    """Responde no chat guiado da Lila e sugere o Kit de Resgate quando identifica possível golpe."""
+    topic_replies: dict[str, dict[str, Any]] = {
+        "yes": {
+            "messages": [
+                (
+                    "Vamos por partes, com calma. Se houve prejuízo financeiro, entre em contato com seu banco "
+                    "pelo canal oficial, conteste a transação e, se foi Pix, solicite o MED o quanto antes."
+                ),
+                (
+                    "Se alguém está ameaçando ou chantageando você, guarde prints como prova, não envie mais "
+                    "dinheiro nem dados, e procure a Polícia Civil. Em perigo imediato, ligue 190."
+                ),
+                "Quer conversar por aqui ou já montar seu Plano de Resgate passo a passo?",
+            ],
+            "choices": [
+                {"id": "open_rescue", "label": "Montar Plano de Resgate agora →"},
+                *LILA_CHAT_MENU,
+            ],
+            "suggested_scam_type": None,
+        },
+        "no": {
+            "messages": ["Tudo bem! Como posso te ajudar hoje?"],
+            "choices": LILA_CHAT_MENU,
+            "suggested_scam_type": None,
+        },
+        "community": {
+            "messages": [
+                (
+                    "Nos relatos da comunidade aparecem bastante falsas promoções em grupos de WhatsApp, "
+                    "páginas que imitam lojas ou redes sociais, falsas centrais de banco e pedidos de Pix urgentes. "
+                    "Quer dar uma olhada nos relatos e no registro de sites e números?"
+                )
+            ],
+            "choices": [
+                {"id": "visit_community", "label": "Ver relatos da comunidade →"},
+                {"id": "visit_registry", "label": "Ver sites e números denunciados →"},
+                {"id": "no", "label": "Ver outras opções"},
+            ],
+            "suggested_scam_type": None,
+        },
+        "person": {
+            "messages": [
+                (
+                    "Claro. Conte o que essa pessoa está pedindo e como entrou em contato (sem compartilhar "
+                    "nomes completos, senhas ou documentos). Pressa exagerada, pedidos de Pix ou códigos SMS "
+                    "são grandes sinais de alerta."
+                )
+            ],
+            "choices": [{"id": "no", "label": "Outras opções"}],
+            "suggested_scam_type": None,
+        },
+        "message": {
+            "messages": [
+                (
+                    "Pode colar a mensagem suspeita aqui (sem seus dados pessoais) ou ir direto na triagem "
+                    "para enviar um print e montar o plano completo."
+                )
+            ],
+            "choices": [
+                {"id": "open_rescue", "label": "Enviar print ou áudio na triagem →"},
+                {"id": "no", "label": "Outras opções"},
+            ],
+            "suggested_scam_type": None,
+        },
+        "data": {
+            "messages": [
+                (
+                    "Imagino como isso preocupa. Troque imediatamente as senhas afetadas, ative a verificação "
+                    "em duas etapas e confira sessões abertas. Se houve fraude financeira, avise seu banco e "
+                    "guarde as evidências para registrar B.O."
+                )
+            ],
+            "choices": [
+                {"id": "open_rescue", "label": "Montar passo a passo de proteção →"},
+                *LILA_CHAT_MENU,
+            ],
+            "suggested_scam_type": "whatsapp_clonado",
+        },
+        "talk": {
+            "messages": [
+                "Pode me contar o que aconteceu, no seu ritmo. Você não precisa compartilhar informações que identifiquem você."
+            ],
+            "choices": [{"id": "no", "label": "Outras opções"}],
+            "suggested_scam_type": None,
+        },
+    }
+
+    if topic in topic_replies:
+        return {**topic_replies[topic], "used_ai": False}
+
+    cleaned_msg = (message or "").strip()
+    lowered = cleaned_msg.lower()
+    detected_type: str | None = None
+    if any(w in lowered for w in ["pix", "transfer", "parente", "filha", "filho", "banco", "med", "dinheiro"]):
+        detected_type = "pix_transferencia"
+    elif any(w in lowered for w in ["whatsapp", "clonad", "código", "codigo", "sms", "invad", "vaza", "senha"]):
+        detected_type = "whatsapp_clonado"
+    elif any(w in lowered for w in ["amor", "namor", "chantag", "ameaç", "foto", "íntim", "catfish"]):
+        detected_type = "golpe_amor_chantagem"
+    elif any(w in lowered for w in ["compra", "loja", "shein", "boleto", "inss", "site", "link", "cupom", "desconto"]):
+        detected_type = "compra_boleto_falso"
+
+    ai_reply = _call_gemini_chat(cleaned_msg, habits_summary=habits_summary)
+    if ai_reply:
+        choices = (
+            [{"id": "open_rescue", "label": "Abrir Plano de Resgate para esse caso →"}, *LILA_CHAT_MENU[:3]]
+            if detected_type
+            else LILA_CHAT_MENU
+        )
+        return {
+            "messages": [ai_reply],
+            "choices": choices,
+            "suggested_scam_type": detected_type,
+            "used_ai": True,
+        }
+
+    if detected_type:
+        kit = SCAM_CATALOG[detected_type]
+        return {
+            "messages": [
+                (
+                    f"Isso tem sinais parecidos com {kit['title']}. {kit['welcome']} "
+                    f"Primeiro passo recomendado: {kit['immediate_action']}"
+                ),
+                "Se você quiser, posso abrir agora o Plano de Resgate com roteiro para o banco, texto de B.O. e mensagem de apoio.",
+            ],
+            "choices": [
+                {"id": "open_rescue", "label": "Montar Plano de Resgate agora →"},
+                {"id": "visit_registry", "label": "Consultar sites e números suspeitos"},
+                {"id": "no", "label": "Continuar conversando"},
+            ],
+            "suggested_scam_type": detected_type,
+            "used_ai": False,
+        }
+
+    return {
+        "messages": [
+            (
+                "Obrigada por compartilhar comigo. Observe sempre se existe pressa exagerada, "
+                "links estranhos, pedidos de Pix ou solicitação de códigos por SMS. "
+                "Na dúvida, confirme diretamente no aplicativo ou telefone oficial antes de agir."
+            )
+        ],
+        "choices": LILA_CHAT_MENU,
+        "suggested_scam_type": None,
+        "used_ai": False,
+    }

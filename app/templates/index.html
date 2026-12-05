@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Alerta Lila — Agente de IA e Apoio Pós-Golpe</title>
-  <meta name="theme-color" content="#000000" />
+  <title>Alerta Lila — Guia Digital e Apoio Pós-Golpe</title>
+  <meta name="theme-color" content="#6925c9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Alerta Lila" />
@@ -18,493 +18,865 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-brand">
-      <button type="button" class="topbar-back" id="btnTopBack" aria-label="Voltar" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M19 12H5" />
-          <path d="M12 19l-7-7 7-7" />
-        </svg>
-      </button>
-      <div class="brand-logo" aria-hidden="true">
-        <svg viewBox="0 0 128 128" fill="none">
-          <rect width="128" height="128" rx="30" fill="#000000" />
-          <g stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M 27 25 C 25 46 33 61 48 73 C 58 81 59 99 64 99 C 69 99 70 81 80 73 C 95 61 103 46 101 25" />
-            <path d="M 27 25 C 43 37 56 50 64 69 C 72 50 85 37 101 25" />
-            <path d="M 43 39 C 46 53 38 64 25 77 C 21 81 22 85 28 84 C 44 82 54 88 64 99" />
-            <path d="M 85 39 C 82 53 90 64 103 77 C 107 81 106 85 100 84 C 84 82 74 88 64 99" />
-          </g>
-        </svg>
+  <!-- ÁREA DE ACESSO, PSEUDÔNIMO E PERSONALIZAÇÃO -->
+  <section class="access-shell" id="accessArea">
+    <div class="access-content">
+      <div class="login-brand">
+        <img src="/static/icon-192.png" alt="Logo Alerta Lila" />
+        <strong>alerta<span>lila.</span></strong>
       </div>
-      <div>
-        <h1 class="brand-title">Alerta Lila</h1>
-        <p class="brand-sub" id="aliasBadge">Modo anônimo e seguro</p>
+
+      <div class="access-form" id="loginPanel">
+        <h2>Que bom ter você aqui.</h2>
+        <p>Prevenção, acolhimento e orientação prática para sua vida digital.</p>
+        <form id="loginForm" novalidate>
+          <label for="loginAlias">Nome de usuário</label>
+          <input autocomplete="username" id="loginAlias" value="PatoSolar42" />
+          <label for="loginPassword">Senha</label>
+          <div class="password-wrap">
+            <input autocomplete="current-password" id="loginPassword" placeholder="Sua senha" type="password" value="senha1234" />
+            <button aria-label="Mostrar senha" aria-pressed="false" class="password-eye" data-password="loginPassword" type="button">
+              <svg aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="21">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+                <path class="eye-slash" d="M3 3l18 18"></path>
+              </svg>
+            </button>
+          </div>
+          <button class="access-primary" type="submit">Entrar</button>
+        </form>
+        <p class="demo-note">Acesso livre para demonstração. Não utilize senhas reais.</p>
+        <p class="access-switch">
+          Ainda não tem perfil?
+          <button class="access-link" id="showRegister" type="button">Criar perfil</button>
+        </p>
+        <div class="access-separator">ou</div>
+        <button class="access-secondary" id="guestBtn" type="button">
+          <span>Continuar como anônimo</span><span>→</span>
+        </button>
+        <button class="access-urgent" id="urgentGuestBtn" type="button">
+          <span>Sofri um golpe agora (ajuda imediata)</span><span>→</span>
+        </button>
       </div>
-    </div>
 
-    <div class="topbar-actions">
-      <button type="button" class="btn-utility" id="btnFontToggle" aria-pressed="false">
-        A+ Letra maior
-      </button>
-      <button type="button" class="btn-utility btn-voice" id="btnSpeakScreen">
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-        </svg>
-        <span class="voice-label">Ouvir Lila</span>
-      </button>
-      <span class="topbar-shield" title="Sessão protegida e anônima" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          <path d="M9 12l2 2 4-4" />
-        </svg>
-      </span>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="progress-wrap" id="progressWrap" hidden>
-      <div class="progress-label" id="progressLabel">Etapa 1 de 4</div>
-      <div class="progress-track" aria-hidden="true">
-        <div class="progress-fill" id="progressFill" style="width: 25%"></div>
+      <div class="access-form" hidden id="registerPanel">
+        <button class="access-link" id="showLogin" type="button">← Voltar</button>
+        <div class="access-kicker">ETAPA 01 / 02</div>
+        <h2>Seu novo perfil.</h2>
+        <p>Escolha um avatar e um pseudônimo. Para testar, você pode deixar a senha em branco. Não utilize senhas reais.</p>
+        <form id="registerForm" novalidate>
+          <label>Escolha seu avatar</label>
+          <div aria-label="Avatares de animais" class="avatar-catalog" id="avatarCatalog" role="group"></div>
+          <label for="generatedAlias">Seu pseudônimo</label>
+          <div class="alias-row">
+            <input id="generatedAlias" readonly />
+            <button aria-label="Sortear outro nome" class="dice" id="rollAlias" type="button" title="Sortear outro nome">🎲</button>
+          </div>
+          <small>O dado sorteia um novo nome anônimo para você.</small>
+          <label for="newPassword">Senha</label>
+          <div class="password-wrap">
+            <input id="newPassword" maxlength="128" placeholder="Opcional nesta demonstração" type="password" />
+            <button aria-label="Mostrar senha" aria-pressed="false" class="password-eye" data-password="newPassword" type="button">
+              <svg aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="21">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+                <path class="eye-slash" d="M3 3l18 18"></path>
+              </svg>
+            </button>
+          </div>
+          <label for="confirmPassword">Confirme a senha</label>
+          <div class="password-wrap">
+            <input id="confirmPassword" placeholder="Repita a senha, se preenchida" type="password" />
+            <button aria-label="Mostrar senha" aria-pressed="false" class="password-eye" data-password="confirmPassword" type="button">
+              <svg aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="21">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+                <path class="eye-slash" d="M3 3l18 18"></path>
+              </svg>
+            </button>
+          </div>
+          <button class="access-primary" type="submit">Criar perfil e continuar →</button>
+        </form>
       </div>
-    </div>
 
-    <!-- ETAPA 1: AGENTE DE IA LOGO AO ABRIR -->
-    <section class="step-card step-ai-home" id="step-1" data-step="1">
-      <div class="ai-hero-card">
-        <div class="ai-hero-content">
-          <span class="tag-pill tag-lime">AGENTE DE IA · ALERTA LILA</span>
-          <h2 class="step-title">Olá, eu sou a Lila. O que aconteceu?</h2>
-          <p class="ai-hero-lead">
-            Você não está sozinha e a culpa não é sua. Fale comigo, envie um print ou escolha uma situação abaixo que eu monto seu plano na hora.
-          </p>
-          <div class="ai-hero-actions">
-            <button type="button" class="btn-small-voice btn-voice-hero" id="btnSpeakWelcome">
+      <div class="access-form" hidden id="mappingPanel">
+        <div class="access-kicker">ETAPA 02 / 02</div>
+        <h2>Vamos conhecer você.</h2>
+        <p>Personalize sua experiência escolhendo seus interesses e hábitos digitais. Tudo é opcional.</p>
+        <form id="mappingForm">
+          <label for="ageRange">Faixa etária</label>
+          <select id="ageRange">
+            <option value="">Prefiro não informar</option>
+            <option>Menos de 18</option>
+            <option>18–24</option>
+            <option>25–34</option>
+            <option>35–44</option>
+            <option>45–59</option>
+            <option>60+</option>
+          </select>
+          <label for="gender">Gênero</label>
+          <select id="gender">
+            <option value="">Prefiro não informar</option>
+            <option>Feminino</option>
+            <option>Masculino</option>
+            <option>Não binário</option>
+            <option>Outro</option>
+          </select>
+          <fieldset>
+            <legend>O que faz parte da sua rotina?</legend>
+            <small>Toque nos cartões que combinam com você. Escolha quantos quiser.</small>
+            <div class="interest-grid" id="habits"></div>
+            <small aria-live="polite" id="interestCount">0 selecionados</small>
+          </fieldset>
+          <button class="access-primary" type="submit">Finalizar meu perfil</button>
+        </form>
+      </div>
+
+      <div class="access-form" hidden id="readyPanel">
+        <div class="success-mark">✓</div>
+        <h2>Tudo pronto!</h2>
+        <p>Mapearemos os golpes aos quais você pode estar mais suscetível, de acordo com seus hábitos digitais.</p>
+        <div class="risk-preview" id="riskPreview"></div>
+        <h3>Quer conhecer o aplicativo?</h3>
+        <p>Um tutorial rápido pode ajudar você a começar.</p>
+        <button class="access-primary" id="tutorialYes" type="button">Sim, quero ver o tutorial</button>
+        <button class="access-secondary" id="tutorialNo" type="button">Não, ir para o início</button>
+      </div>
+
+      <div class="access-form" hidden id="tutorialPanel">
+        <div class="access-kicker">GUIA RÁPIDO</div>
+        <h2>Conheça o Alerta Lila.</h2>
+        <p>Aprenda a conversar com a Lila, montar seu kit de resgate e consultar a comunidade.</p>
+        <button aria-label="Simular reprodução e ir ao início" class="video-demo" id="tutorialPlay" type="button">
+          <span>▶</span>
+          <strong>Como usar o Alerta Lila</strong>
+          <small>01:30 · Guia ilustrativo</small>
+        </button>
+        <button class="access-secondary" id="tutorialSkip" type="button">Ir para o início →</button>
+      </div>
+
+      <p class="access-error" hidden id="accessError" role="alert"></p>
+      <footer class="login-footer">Privacidade por padrão. Segurança para todos.</footer>
+    </div>
+  </section>
+
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div hidden id="appArea">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <button type="button" class="topbar-back" id="btnTopBack" aria-label="Voltar" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="brand-logo" aria-hidden="true">
+          <img src="/static/icon-192.png" alt="" class="brand-mark-img" />
+        </div>
+        <div>
+          <h1 class="brand-title">Alerta Lila</h1>
+          <p class="brand-sub" id="aliasBadge">Modo anônimo e seguro</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-utility topbar-a11y" id="btnFontToggle" aria-pressed="false">
+          A+ Letra maior
+        </button>
+        <button type="button" class="btn-utility btn-voice topbar-a11y" id="btnSpeakScreen">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span class="voice-label">Ouvir Lila</span>
+        </button>
+
+        <button aria-label="Abrir notificações" class="topbar-icon-btn" id="notificationBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 8a6 6 0 1 1 12 0v5l2 3H4l2-3z"></path>
+            <path d="M10 19a2 2 0 0 0 4 0"></path>
+          </svg>
+          <span class="notif-badge" id="notifBadge">3</span>
+        </button>
+
+        <button aria-controls="profileMenu" aria-expanded="false" class="profile-toggle" id="profileToggle" type="button">
+          <span class="profile-avatar" id="profileAvatar">🦆</span>
+          <span class="profile-label" id="profileName">PatoSolar42</span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+
+        <div class="profile-menu" hidden id="profileMenu">
+          <div class="profile-heading">
+            <span class="profile-avatar" id="menuAvatar">🦆</span>
+            <div>
+              <strong id="menuName">PatoSolar42</strong>
+              <small id="menuStatus">Seu perfil</small>
+            </div>
+          </div>
+          <div id="accountOptions">
+            <button data-profile="settings" type="button">Configurações <span>›</span></button>
+            <button data-profile="stories" type="button">Meus relatos <span>›</span></button>
+            <button data-profile="support" type="button">Suporte e ajuda <span>›</span></button>
+          </div>
+          <button class="btn-utility" id="logoutBtn" type="button">Sair / Trocar perfil</button>
+        </div>
+      </div>
+    </header>
+
+    <dialog class="profile-dialog" id="profileDialog">
+      <div class="dialog-head">
+        <h2 id="profileDialogTitle"></h2>
+        <button aria-label="Fechar" id="closeProfile" type="button">×</button>
+      </div>
+      <div id="profileDialogBody"></div>
+    </dialog>
+
+    <main class="container">
+      <div class="progress-wrap" id="progressWrap" hidden>
+        <div class="progress-label" id="progressLabel">Etapa 1 de 4</div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill" style="width: 25%"></div>
+        </div>
+      </div>
+
+      <!-- PASSO 1: INÍCIO ACOLHEDOR (PONTO DE ENTRADA UNIFICADO) -->
+      <section class="step-card step-ai-home" id="step-1" data-step="1">
+        <div class="ai-hero-card">
+          <div class="ai-hero-content">
+            <span class="tag-pill tag-lime">ACOLHIMENTO · PRIVACIDADE · SEM JULGAMENTO</span>
+            <h2 class="step-title">Sua segurança digital começa aqui.</h2>
+            <p class="ai-hero-lead">
+              Converse com a Lila para tirar dúvidas ou monte seu plano de resgate imediato caso tenha sofrido um golpe.
+            </p>
+            <div class="habit-banner" id="homeHabitBanner" hidden></div>
+            <div class="ai-hero-actions">
+              <button type="button" class="btn-small-voice btn-voice-hero" id="btnSpeakWelcome">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
+                <span>Ouvir boas-vindas da Lila</span>
+              </button>
+              <span class="anon-note">Sem julgamento · 100% sigiloso</span>
+            </div>
+          </div>
+          <div class="agent-stage" aria-hidden="true">
+            <img src="/static/fox-agent.png" alt="" class="fox-agent-img" />
+          </div>
+        </div>
+
+        <div class="home-actions-stack">
+          <button type="button" class="btn-primary btn-cta-bar btn-urgent-cta" id="btnStartNow">
+            <span class="cta-text-col">
+              <strong>Sofri um golpe, preciso de ajuda agora</strong>
+              <small>Triagem por voz, print ou texto + roteiro para o banco e B.O.</small>
+            </span>
+            <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="M13 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button type="button" class="btn-secondary btn-cta-bar btn-lila-cta" id="openLila">
+            <span class="cta-text-col">
+              <strong>Conversar com a Lila</strong>
+              <small>Tirar dúvidas, checar sinais suspeitos ou apenas desabafar</small>
+            </span>
+            <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="M13 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="feature-card feature-white" id="btnJumpStories">
+          <div class="feature-card-body">
+            <span class="tag-pill tag-lime">REDE ANÔNIMA · APOIO E ALERTA</span>
+            <h3 class="feature-title">Comunidade "Não Foi Só Com Você"</h3>
+            <p class="feature-desc">
+              Leia relatos anônimos de superação e consulte sites e números denunciados pela comunidade.
+            </p>
+            <div class="feature-footer">
+              <span>Explorar relatos e registros</span>
+              <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17L17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </div>
+          </div>
+        </button>
+
+        <div class="install-wrap">
+          <button type="button" class="btn-install" id="btnInstallApp" hidden>
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Instalar Alerta Lila no meu celular</span>
+          </button>
+
+          <div class="ios-install-box" id="iosInstallBox" hidden>
+            <strong>Como colocar o Alerta Lila na tela do iPhone:</strong>
+            <p>1. Toque no ícone de <strong>Compartilhar</strong> na barra do Safari.<br />2. Escolha <strong>"Adicionar à Tela de Início"</strong>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASSO 2: TRIAGEM MULTIMODAL (VOZ, PRINT OU SELEÇÃO RÁPIDA) -->
+      <section class="step-card" id="step-2" data-step="2" hidden>
+        <div class="agent-dialogue">
+          <div class="agent-avatar-ring agent-avatar-sm" aria-hidden="true">
+            <img src="/static/fox-agent.png" alt="" class="fox-agent-avatar" />
+          </div>
+          <div class="agent-dialogue-text">
+            <span class="agent-badge-name">TRIAGEM LILA · SEM CULPA</span>
+            <p>Você pode falar pelo microfone, mandar um print ou apenas escolher o que mais parece com seu caso.</p>
+          </div>
+        </div>
+
+        <h2 class="step-title">O que aconteceu?</h2>
+        <p class="step-lead">Escolha o jeito mais fácil para você contar o ocorrido:</p>
+
+        <div class="ai-workspace">
+          <div class="input-methods">
+            <button type="button" class="method-btn" id="btnDictate">
+              <span class="method-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="22" />
+                </svg>
+              </span>
+              <span class="method-label" id="dictateLabel">Falar pelo microfone</span>
+              <span class="method-hint">Conte falando como no WhatsApp</span>
+            </button>
+
+            <label class="method-btn method-upload" for="screenshotInput">
+              <span class="method-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="4" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+              </span>
+              <span class="method-label">Enviar print ou foto</span>
+              <span class="method-hint" id="screenshotName">Conversa, Pix ou boleto suspeito</span>
+              <input type="file" id="screenshotInput" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <div class="preview-box" id="screenshotPreviewWrap" hidden>
+            <img id="screenshotPreview" alt="Prévia do print enviado" />
+            <button type="button" class="btn-link" id="btnRemoveScreenshot">Remover foto</button>
+          </div>
+
+          <div class="field-group">
+            <label for="descriptionInput" class="field-label">
+              Ou escreva com suas palavras (opcional):
+            </label>
+            <textarea
+              id="descriptionInput"
+              rows="3"
+              placeholder="Ex: Fiz um Pix de R$ 500 achando que era minha filha..."
+            ></textarea>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Qual situação mais parece com a sua?</span>
+            <div class="scam-grid" role="radiogroup" aria-label="Tipo de golpe">
+              <button type="button" class="scam-tile is-selected" data-type="pix_transferencia">
+                <span class="tile-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 1l4 4-4 4" />
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                    <path d="M7 23l-4-4 4-4" />
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                  </svg>
+                </span>
+                <strong>Pix ou Falso Parente</strong>
+                <span>Transferiu dinheiro ou ligaram do falso banco</span>
+              </button>
+              <button type="button" class="scam-tile" data-type="whatsapp_clonado">
+                <span class="tile-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="3" />
+                    <line x1="12" y1="18" x2="12.01" y2="18" />
+                  </svg>
+                </span>
+                <strong>WhatsApp Clonado</strong>
+                <span>Pediram código SMS ou invadiram seu número</span>
+              </button>
+              <button type="button" class="scam-tile" data-type="golpe_amor_chantagem">
+                <span class="tile-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                </span>
+                <strong>Amor ou Chantagem</strong>
+                <span>Perfil falso, pedido de dinheiro ou ameaça</span>
+              </button>
+              <button type="button" class="scam-tile" data-type="compra_boleto_falso">
+                <span class="tile-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                  </svg>
+                </span>
+                <strong>Compra, Boleto ou INSS</strong>
+                <span>Site falso, taxa falsa ou empréstimo</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Quando isso aconteceu?</span>
+            <div class="time-pills">
+              <button type="button" class="pill-btn is-selected" data-minutes="20">Agora (menos de 30 min)</button>
+              <button type="button" class="pill-btn" data-minutes="180">Hoje mais cedo</button>
+              <button type="button" class="pill-btn" data-minutes="1440">Ontem ou antes</button>
+            </div>
+          </div>
+
+          <div class="cta-stack">
+            <button type="button" class="btn-primary btn-cta-bar" id="btnGenerateKit">
+              <span>Montar meu plano com a Lila</span>
+              <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="M13 5l7 7-7 7" />
+              </svg>
+            </button>
+            <button type="button" class="btn-secondary btn-subtle-back" data-prev="1">← Voltar ao início</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASSO 3: KIT DE RESGATE IMEDIATO (BANCO + B.O.) -->
+      <section class="step-card" id="step-3" data-step="3" hidden>
+        <div class="urgent-banner" id="urgentMedBanner" hidden>
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <div>
+            <strong>URGENTE (Janela do Pix):</strong> Ligue para o banco agora mesmo antes de qualquer outra coisa.
+          </div>
+        </div>
+
+        <div class="empathy-box">
+          <div class="empathy-header">
+            <div>
+              <span class="inner-pill">PLANO PREPARADO PELA AGENTE LILA</span>
+              <h2 class="step-title" id="resultTitle">Seu Plano de Proteção</h2>
+            </div>
+            <div class="agent-avatar-ring agent-avatar-sm" aria-hidden="true">
+              <img src="/static/fox-agent.png" alt="" class="fox-agent-avatar" />
+            </div>
+          </div>
+          <p class="empathy-text" id="welcomeText"></p>
+        </div>
+
+        <div class="action-panel">
+          <div class="panel-head">
+            <div class="step-heading">
+              <span class="step-num">1</span>
+              <h3>O que ler ao ligar para o seu banco</h3>
+            </div>
+            <button type="button" class="btn-small-voice" id="btnSpeakScript">
               <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
               </svg>
-              <span>Ouvir boas-vindas da Lila</span>
-            </button>
-            <span class="anon-note">Sem cadastro · Sem julgamento</span>
-          </div>
-        </div>
-        <div class="agent-stage" aria-hidden="true">
-          <img src="/static/fox-agent.png" alt="" class="fox-agent-img" />
-        </div>
-      </div>
-
-      <!-- Entrada rápida da IA -->
-      <div class="ai-workspace">
-        <div class="input-methods">
-          <button type="button" class="method-btn" id="btnDictate">
-            <span class="method-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                <line x1="12" y1="19" x2="12" y2="22" />
-              </svg>
-            </span>
-            <span class="method-label" id="dictateLabel">Falar com a Lila</span>
-            <span class="method-hint">Conte pelo microfone com suas palavras</span>
-          </button>
-
-          <label class="method-btn method-upload" for="screenshotInput">
-            <span class="method-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="4" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <polyline points="21 15 16 10 5 21" />
-              </svg>
-            </span>
-            <span class="method-label">Enviar print ou foto</span>
-            <span class="method-hint" id="screenshotName">Conversa, Pix ou boleto suspeito</span>
-            <input type="file" id="screenshotInput" accept="image/*" hidden />
-          </label>
-        </div>
-
-        <div class="preview-box" id="screenshotPreviewWrap" hidden>
-          <img id="screenshotPreview" alt="Prévia do print enviado" />
-          <button type="button" class="btn-link" id="btnRemoveScreenshot">Remover foto</button>
-        </div>
-
-        <div class="field-group">
-          <label for="descriptionInput" class="field-label">
-            Se preferir, escreva para a IA analisar (opcional)
-          </label>
-          <textarea
-            id="descriptionInput"
-            rows="3"
-            placeholder="Ex: Fiz um Pix de R$ 500 achando que era minha filha..."
-          ></textarea>
-        </div>
-
-        <div class="field-group">
-          <span class="field-label">Qual situação mais parece com a sua?</span>
-          <div class="scam-grid" role="radiogroup" aria-label="Tipo de golpe">
-            <button type="button" class="scam-tile is-selected" data-type="pix_transferencia">
-              <span class="tile-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17 1l4 4-4 4" />
-                  <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-                  <path d="M7 23l-4-4 4-4" />
-                  <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-                </svg>
-              </span>
-              <strong>Pix ou Falso Parente</strong>
-              <span>Transferiu dinheiro ou ligaram do falso banco</span>
-            </button>
-            <button type="button" class="scam-tile" data-type="whatsapp_clonado">
-              <span class="tile-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="5" y="2" width="14" height="20" rx="3" />
-                  <line x1="12" y1="18" x2="12.01" y2="18" />
-                </svg>
-              </span>
-              <strong>WhatsApp Clonado</strong>
-              <span>Pediram código SMS ou invadiram seu número</span>
-            </button>
-            <button type="button" class="scam-tile" data-type="golpe_amor_chantagem">
-              <span class="tile-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-              </span>
-              <strong>Amor ou Chantagem</strong>
-              <span>Perfil falso, pedido de dinheiro ou ameaça</span>
-            </button>
-            <button type="button" class="scam-tile" data-type="compra_boleto_falso">
-              <span class="tile-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <path d="M16 10a4 4 0 0 1-8 0" />
-                </svg>
-              </span>
-              <strong>Compra, Boleto ou INSS</strong>
-              <span>Site falso, taxa falsa ou empréstimo</span>
+              <span>Ouvir roteiro</span>
             </button>
           </div>
-        </div>
-
-        <div class="field-group">
-          <span class="field-label">Quando isso aconteceu?</span>
-          <div class="time-pills">
-            <button type="button" class="pill-btn is-selected" data-minutes="20">Agora (menos de 30 min)</button>
-            <button type="button" class="pill-btn" data-minutes="180">Hoje mais cedo</button>
-            <button type="button" class="pill-btn" data-minutes="1440">Ontem ou antes</button>
-          </div>
-        </div>
-
-        <button type="button" class="btn-primary btn-cta-bar" id="btnGenerateKit">
-          <span>Montar meu plano com a Lila</span>
-          <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="M13 5l7 7-7 7" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Card secundário estilo framework -->
-      <button type="button" class="feature-card feature-white" id="btnJumpStories">
-        <div class="feature-card-body">
-          <span class="tag-pill tag-lime">REDE ANÔNIMA · APOIO</span>
-          <h3 class="feature-title">Mural "Não Foi Só Com Você"</h3>
-          <p class="feature-desc">
-            Leia relatos reais e anônimos de outras mulheres que superaram golpes.
-          </p>
-          <div class="feature-footer">
-            <span>Ver relatos de apoio</span>
-            <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17L17 7" />
-              <path d="M7 7h10v10" />
-            </svg>
-          </div>
-        </div>
-      </button>
-
-      <div class="install-wrap">
-        <button type="button" class="btn-install" id="btnInstallApp" hidden>
-          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          <span>Instalar Alerta Lila no meu celular</span>
-        </button>
-
-        <div class="ios-install-box" id="iosInstallBox" hidden>
-          <strong>Como colocar o Alerta Lila na tela do iPhone:</strong>
-          <p>1. Toque no ícone de <strong>Compartilhar</strong> na barra do Safari.<br />2. Escolha <strong>"Adicionar à Tela de Início"</strong>.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ETAPA 2: KIT DE RESGATE IMEDIATO (BANCO + B.O.) -->
-    <section class="step-card" id="step-2" data-step="2" hidden>
-      <div class="urgent-banner" id="urgentMedBanner" hidden>
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <polyline points="12 6 12 12 16 14" />
-        </svg>
-        <div>
-          <strong>URGENTE (Janela do Pix):</strong> Ligue para o banco agora mesmo antes de qualquer outra coisa.
-        </div>
-      </div>
-
-      <div class="empathy-box">
-        <div class="empathy-header">
-          <div>
-            <span class="inner-pill">PLANO PREPARADO PELA AGENTE LILA</span>
-            <h2 class="step-title" id="resultTitle">Seu Plano de Proteção</h2>
-          </div>
-          <div class="agent-avatar-ring agent-avatar-sm" aria-hidden="true">
-            <img src="/static/fox-agent.png" alt="" class="fox-agent-avatar" />
-          </div>
-        </div>
-        <p class="empathy-text" id="welcomeText"></p>
-      </div>
-
-      <div class="action-panel">
-        <div class="panel-head">
-          <div class="step-heading">
-            <span class="step-num">1</span>
-            <h3>O que ler ao ligar para o seu banco</h3>
-          </div>
-          <button type="button" class="btn-small-voice" id="btnSpeakScript">
-            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            </svg>
-            <span>Ouvir roteiro</span>
-          </button>
-        </div>
-        <p class="immediate-tip" id="immediateActionText"></p>
-        <blockquote class="script-quote" id="bankScriptText"></blockquote>
-        <button type="button" class="btn-copy" data-copy-target="bankScriptText">
-          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-          <span>Copiar roteiro do banco</span>
-        </button>
-      </div>
-
-      <div class="action-panel">
-        <div class="panel-head">
-          <div class="step-heading">
-            <span class="step-num">2</span>
-            <h3>Texto pronto para o Boletim de Ocorrência (B.O.)</h3>
-          </div>
-        </div>
-        <p class="hint-text">Você não precisa escrever tudo do zero. Copie este texto e cole no site da Delegacia Online:</p>
-        <div class="bo-box" id="boDraftText"></div>
-        <button type="button" class="btn-copy" data-copy-target="boDraftText">
-          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-          <span>Copiar texto do B.O.</span>
-        </button>
-      </div>
-
-      <div class="glossary-panel">
-        <div class="step-heading">
-          <span class="step-num">3</span>
-          <h3>Traduzindo as palavras difíceis</h3>
-        </div>
-        <div id="glossaryList" class="glossary-list"></div>
-      </div>
-
-      <div class="cta-stack">
-        <button type="button" class="btn-primary btn-cta-bar" data-next="3">
-          <span>Próximo: Proteger e pedir apoio</span>
-          <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="M13 5l7 7-7 7" />
-          </svg>
-        </button>
-        <button type="button" class="btn-secondary btn-subtle-back" data-prev="1">← Falar novamente com a Lila</button>
-      </div>
-    </section>
-
-    <!-- ETAPA 3: ESCUDO 2º GOLPE + PONTE SEM VERGONHA (WHATSAPP) -->
-    <section class="step-card" id="step-3" data-step="3" hidden>
-      <div class="tag-pill tag-lime">PROTEÇÃO EXTRA</div>
-      <h2 class="step-title">Proteção extra e ajuda sem vergonha.</h2>
-      <p class="step-lead">Confira os cuidados para os próximos dias e envie um pedido de apoio tranquilo para alguém de confiança.</p>
-
-      <div class="warning-panel">
-        <h3>Sua pausa de segurança: cuidado com o 2º golpe</h3>
-        <p id="secondScamText"></p>
-      </div>
-
-      <div class="action-panel">
-        <div class="step-heading">
-          <span class="step-num">1</span>
-          <h3>Seus próximos passos (marque o que já fez)</h3>
-        </div>
-        <div id="checklistItems" class="checklist"></div>
-      </div>
-
-      <div class="whatsapp-panel">
-        <div class="step-heading">
-          <span class="step-num">2</span>
-          <h3>Me ajuda a contar (WhatsApp)</h3>
-        </div>
-        <p class="hint-text">
-          Muitas mulheres ficam com medo de contar para a família e serem julgadas.
-          Preparamos uma mensagem calma e respeitosa para você enviar a alguém de confiança:
-        </p>
-
-        <div class="who-row">
-          <label class="field-label" for="recipientName">Para quem você quer mandar?</label>
-          <div class="relation-pills" id="relationPills">
-            <button type="button" class="pill-btn is-selected" data-relation="filho(a)">Filha / Filho</button>
-            <button type="button" class="pill-btn" data-relation="amiga">Amiga</button>
-            <button type="button" class="pill-btn" data-relation="irmã(o)">Irmã / Irmão</button>
-          </div>
-          <input
-            type="text"
-            id="recipientName"
-            class="text-input"
-            placeholder="Nome da pessoa (opcional, ex: Ana)"
-          />
-        </div>
-
-        <div class="wa-preview" id="waMessagePreview"></div>
-
-        <div class="wa-actions">
-          <a id="btnOpenWhatsapp" class="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
-            <span>Abrir no WhatsApp para enviar</span>
-            <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17L17 7" />
-              <path d="M7 7h10v10" />
-            </svg>
-          </a>
-          <button type="button" class="btn-copy" data-copy-target="waMessagePreview">
+          <p class="immediate-tip" id="immediateActionText"></p>
+          <blockquote class="script-quote" id="bankScriptText"></blockquote>
+          <button type="button" class="btn-copy" data-copy-target="bankScriptText">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" />
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
             </svg>
-            <span>Copiar mensagem</span>
+            <span>Copiar roteiro do banco</span>
           </button>
         </div>
-      </div>
 
-      <div class="cta-stack">
-        <button type="button" class="btn-primary btn-cta-bar" id="btnGoToStories">
-          <span>Ver mulheres que superaram isso</span>
-          <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="M13 5l7 7-7 7" />
-          </svg>
-        </button>
-        <button type="button" class="btn-secondary btn-subtle-back" data-prev="2">← Voltar ao kit</button>
-      </div>
-    </section>
-
-    <!-- ETAPA 4: REDE ANÔNIMA DE APOIO -->
-    <section class="step-card" id="step-4" data-step="4" hidden>
-      <div class="tag-pill tag-lime">COMUNIDADE ANÔNIMA</div>
-      <h2 class="step-title">Mural "Não Foi Só Com Você".</h2>
-      <p class="step-lead">
-        Histórias anônimas de mulheres reais que passaram pela mesma situação e estão aqui para te dar força.
-      </p>
-
-      <div class="filter-row">
-        <button type="button" class="pill-btn is-selected" id="btnFilterMatch">Mesmo tipo de golpe</button>
-        <button type="button" class="pill-btn" id="btnFilterAll">Todas</button>
-      </div>
-
-      <div id="storiesList" class="stories-list"></div>
-
-      <div class="share-story-box">
-        <h3>Quer deixar uma palavra de força anônima?</h3>
-        <p class="hint-text">
-          Seu relato aparecerá como <strong id="storyAliasPreview">CorujaSegura</strong>. Nunca mostramos seu nome real.
-        </p>
-        <div class="story-form-row">
-          <select id="storyAgeSelect" class="text-input" aria-label="Faixa etária opcional">
-            <option value="60+ anos">Tenho 60+ anos</option>
-            <option value="40 a 59 anos">Tenho 40 a 59 anos</option>
-            <option value="18 a 39 anos">Tenho 18 a 39 anos</option>
-            <option value="Mulher apoiadora">Prefiro não dizer a idade</option>
-          </select>
-          <button type="button" class="btn-utility" id="btnDictateStory">
+        <div class="action-panel">
+          <div class="panel-head">
+            <div class="step-heading">
+              <span class="step-num">2</span>
+              <h3>Texto pronto para o Boletim de Ocorrência (B.O.)</h3>
+            </div>
+          </div>
+          <p class="hint-text">Você não precisa escrever tudo do zero. Copie este texto e cole no site da Delegacia Online:</p>
+          <div class="bo-box" id="boDraftText"></div>
+          <button type="button" class="btn-copy" data-copy-target="boDraftText">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              <line x1="12" y1="19" x2="12" y2="22" />
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
             </svg>
-            <span>Ditar relato</span>
+            <span>Copiar texto do B.O.</span>
           </button>
         </div>
-        <textarea
-          id="storyMessageInput"
-          rows="3"
-          placeholder="Ex: Eu também passei por isso e hoje estou bem. Você não está sozinha..."
-        ></textarea>
-        <button type="button" class="btn-primary btn-cta-bar" id="btnPublishStory">
-          <span>Enviar abraço e relato anônimo</span>
+
+        <div class="glossary-panel">
+          <div class="step-heading">
+            <span class="step-num">3</span>
+            <h3>Traduzindo as palavras difíceis</h3>
+          </div>
+          <div id="glossaryList" class="glossary-list"></div>
+        </div>
+
+        <div class="cta-stack">
+          <button type="button" class="btn-primary btn-cta-bar" data-next="4">
+            <span>Próximo: Proteger e pedir apoio</span>
+            <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="M13 5l7 7-7 7" />
+            </svg>
+          </button>
+          <button type="button" class="btn-secondary btn-subtle-back" data-prev="2">← Alterar relato</button>
+        </div>
+      </section>
+
+      <!-- PASSO 4: ESCUDO 2º GOLPE + PONTE SEM VERGONHA (WHATSAPP) -->
+      <section class="step-card" id="step-4" data-step="4" hidden>
+        <div class="tag-pill tag-lime">PROTEÇÃO EXTRA</div>
+        <h2 class="step-title">Proteção extra e ajuda sem vergonha.</h2>
+        <p class="step-lead">Confira os cuidados para os próximos dias e envie um pedido de apoio tranquilo para alguém de confiança.</p>
+
+        <div class="warning-panel">
+          <h3>Sua pausa de segurança: cuidado com o 2º golpe</h3>
+          <p id="secondScamText"></p>
+        </div>
+
+        <div class="action-panel">
+          <div class="step-heading">
+            <span class="step-num">1</span>
+            <h3>Seus próximos passos (marque o que já fez)</h3>
+          </div>
+          <div id="checklistItems" class="checklist"></div>
+        </div>
+
+        <div class="whatsapp-panel">
+          <div class="step-heading">
+            <span class="step-num">2</span>
+            <h3>Me ajuda a contar (WhatsApp)</h3>
+          </div>
+          <p class="hint-text">
+            Muitas mulheres ficam com medo de contar para a família e serem julgadas.
+            Preparamos uma mensagem calma e respeitosa para você enviar a alguém de confiança:
+          </p>
+
+          <div class="who-row">
+            <label class="field-label" for="recipientName">Para quem você quer mandar?</label>
+            <div class="relation-pills" id="relationPills">
+              <button type="button" class="pill-btn is-selected" data-relation="filho(a)">Filha / Filho</button>
+              <button type="button" class="pill-btn" data-relation="amiga">Amiga</button>
+              <button type="button" class="pill-btn" data-relation="irmã(o)">Irmã / Irmão</button>
+            </div>
+            <input
+              type="text"
+              id="recipientName"
+              class="text-input"
+              placeholder="Nome da pessoa (opcional, ex: Ana)"
+            />
+          </div>
+
+          <div class="wa-preview" id="waMessagePreview"></div>
+
+          <div class="wa-actions">
+            <a id="btnOpenWhatsapp" class="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+              <span>Abrir no WhatsApp para enviar</span>
+              <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17L17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
+            <button type="button" class="btn-copy" data-copy-target="waMessagePreview">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Copiar mensagem</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cta-stack">
+          <button type="button" class="btn-primary btn-cta-bar" id="btnGoToStories">
+            <span>Ver relatos de superação na comunidade</span>
+            <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="M13 5l7 7-7 7" />
+            </svg>
+          </button>
+          <button type="button" class="btn-secondary btn-subtle-back" data-prev="3">← Voltar ao kit</button>
+        </div>
+      </section>
+
+      <!-- PASSO 5: COMUNIDADE (RELATOS + REGISTRO DE SITES E NÚMEROS) -->
+      <section class="step-card" id="step-5" data-step="5" hidden>
+        <div class="tag-pill tag-lime">REDE ANÔNIMA · NÃO FOI SÓ COM VOCÊ</div>
+        <h2 class="step-title">Comunidade</h2>
+        <p class="step-lead">
+          Compartilhe experiências, encontre acolhimento e acompanhe sites e números sinalizados.
+        </p>
+
+        <div aria-label="Áreas da comunidade" class="community-tabs" role="tablist">
+          <button aria-selected="true" id="communityStoriesTab" role="tab" type="button">Relatos</button>
+          <button aria-selected="false" id="communityRegistryTab" role="tab" type="button">Sites e números</button>
+        </div>
+
+        <div id="communityStories">
+          <div class="community-toolbar">
+            <div class="filter-row">
+              <button type="button" class="pill-btn" id="btnFilterMatch">Golpes semelhantes</button>
+              <button type="button" class="pill-btn is-selected" id="btnFilterAll">Todos os relatos</button>
+            </div>
+            <button type="button" class="btn-small-voice" id="btnCommunityWrite">+ Contar relato</button>
+          </div>
+          <div id="storiesList" class="stories-list"></div>
+        </div>
+
+        <div id="communityRegistry" hidden>
+          <div class="community-toolbar">
+            <p class="demo-label">Endereços e números enviados são exibidos sem links ativos para sua segurança.</p>
+            <button type="button" class="btn-small-voice" id="btnRegistryReport">+ Denunciar</button>
+          </div>
+          <div id="registryList" class="registry-list"></div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn-secondary" id="btnBackFromStories">← Voltar</button>
+          <button type="button" class="btn-secondary" id="btnRestart">Início</button>
+        </div>
+      </section>
+
+      <!-- PASSO 6: CHAT GUIADO COM A LILA -->
+      <section class="step-card lila-chat" id="step-6" data-step="6" hidden>
+        <div class="lila-head">
+          <img src="/static/fox-agent.png" alt="" />
+          <div>
+            <h2>Lila</h2>
+            <p>Guia de segurança digital</p>
+          </div>
+          <button class="lila-reset" id="resetLila" type="button">Nova conversa</button>
+        </div>
+        <div class="lila-disclaimer">
+          Converse no seu ritmo. Nunca envie senhas ou códigos SMS aqui.
+        </div>
+        <div aria-live="polite" class="lila-messages" id="lilaMessages" role="log"></div>
+        <div class="lila-choices" id="lilaChoices"></div>
+        <form class="lila-form" id="lilaForm">
+          <input aria-label="Escreva sua mensagem" autocomplete="off" id="lilaText" placeholder="Escreva uma mensagem..." />
+          <button aria-label="Enviar mensagem" type="submit">Enviar</button>
+        </form>
+        <div class="lila-tools">
+          <button id="lilaPhoto" type="button">
+            <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <rect height="16" rx="3" width="18" x="3" y="4"></rect>
+              <circle cx="9" cy="9" r="2"></circle>
+              <path d="m3 17 5-5 4 4 4-5 5 6"></path>
+            </svg>
+            Analisar print na triagem
+          </button>
+          <button id="lilaAudio" type="button">
+            <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <rect height="13" rx="3" width="6" x="9" y="2"></rect>
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"></path>
+            </svg>
+            Falar por voz
+          </button>
+        </div>
+      </section>
+
+      <!-- PASSO 7: NOTIFICAÇÕES -->
+      <section class="step-card" id="step-7" data-step="7" hidden>
+        <div class="section-heading">
+          <span class="tag-pill tag-lime">NOTIFICAÇÕES</span>
+          <h2 class="step-title">Avisos da comunidade</h2>
+          <p class="step-lead">
+            Acompanhe alertas preventivos, tendências da comunidade e recomendações da Lila.
+            <small class="demo-label">Painel demonstrativo · informações ilustrativas</small>
+          </p>
+        </div>
+        <div class="notification-list">
+          <article class="notification-card">
+            <div class="notification-meta">Parâmetros da comunidade · Há 15 min</div>
+            <h3>Golpes em grupos de desconto estão em alta</h3>
+            <p>Identificamos um aumento nos relatos de golpes em grupos de desconto do WhatsApp envolvendo falsas promoções, links que imitam lojas conhecidas e pedidos de Pix fora das plataformas oficiais.</p>
+          </article>
+          <article class="notification-card">
+            <div class="notification-meta">Proteção em destaque · Há 2 h</div>
+            <h3>Verificação em duas etapas está ganhando mais visibilidade</h3>
+            <p>Aplicativos autenticadores adicionam uma camada extra de proteção às suas contas, mesmo quando sua senha é comprometida. Confira as opções no WhatsApp, Instagram e e-mail.</p>
+          </article>
+          <article class="notification-card">
+            <div class="notification-meta">Lembrete de segurança · Ontem</div>
+            <h3>Nunca compartilhe códigos recebidos por SMS</h3>
+            <p>Mesmo quando a conversa parecer urgente ou familiar, não envie códigos de acesso, recuperação ou autenticação. Esse continua sendo um dos métodos mais usados para clonar contas.</p>
+          </article>
+        </div>
+        <div class="notification-actions">
+          <button class="btn-secondary" id="btnNotifCommunity" type="button">Ir para a comunidade</button>
+          <button class="btn-primary" id="btnNotifLila" type="button">Falar com a Lila</button>
+        </div>
+      </section>
+
+      <!-- PASSO 8: PROTEÇÃO DIGITAL -->
+      <section class="step-card" id="step-8" data-step="8" hidden>
+        <span class="tag-pill tag-lime">PREVENÇÃO ATIVA</span>
+        <h2 class="step-title">Proteção digital</h2>
+        <p class="step-lead">Ative as ferramentas de segurança que fazem sentido para sua rotina.</p>
+        <p class="demo-label">Painel demonstrativo · As configurações abaixo salvam suas preferências nesta interface e não alteram configurações do sistema operacional.</p>
+
+        <div class="protect-card">
+          <div class="protect-row">
+            <label for="blockSites">Ativar bloqueio de sites denunciados pela comunidade e pelo algoritmo</label>
+            <input class="switch" id="blockSites" role="switch" type="checkbox" />
+          </div>
+          <p>Proteção contra páginas suspeitas e links maliciosos.</p>
+          <div aria-live="polite" class="protect-status" hidden id="siteStatus">
+            Proteção ativada. Vamos sinalizar links maliciosos identificados pela comunidade e pelo nosso sistema de segurança.
+          </div>
+        </div>
+
+        <div class="protect-card">
+          <div class="protect-row">
+            <label for="blockCalls">Identificar chamadas de spam e golpes</label>
+            <input class="switch" id="blockCalls" role="switch" type="checkbox" />
+          </div>
+          <p>Alertas sobre números sinalizados como suspeitos.</p>
+          <div aria-live="polite" class="protect-status" hidden id="callStatus">
+            Identificação ativada. Vamos sinalizar números não confiáveis e alertar você sobre possíveis chamadas de golpe.
+          </div>
+        </div>
+
+        <button class="btn-secondary btn-cta-bar" id="openRegistry" type="button">
+          <span>Consultar registro de sites e números</span>
           <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 12h14" />
             <path d="M13 5l7 7-7 7" />
           </svg>
         </button>
-      </div>
+      </section>
 
-      <div class="nav-row">
-        <button type="button" class="btn-secondary" id="btnBackFromStories">← Voltar</button>
-        <button type="button" class="btn-secondary" id="btnRestart">Início (Lila IA)</button>
-      </div>
-    </section>
-  </main>
+      <!-- PASSO 9: CONTAR RELATO OU DENUNCIAR SITE/NÚMERO -->
+      <section class="step-card" id="step-9" data-step="9" hidden>
+        <span class="tag-pill tag-lime">COMPARTILHAR E ALERTAR</span>
+        <h2 class="step-title">Contar um relato</h2>
+        <p class="step-lead">Compartilhe sua experiência ou denuncie um site/número suspeito para ajudar outras mulheres.</p>
 
-  <nav class="bottom-nav" aria-label="Navegação do aplicativo">
-    <button type="button" class="tab-btn is-active" data-tab="home">
-      <span class="tab-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3l1.9 5.8L20 10.7l-4.5 3.9 1.4 5.9L12 17.3l-4.9 3.2 1.4-5.9L4 10.7l6.1-1.9L12 3z" />
-        </svg>
-      </span>
-      <span>Lila IA</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="rescue">
-      <span class="tab-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        </svg>
-      </span>
-      <span>Resgate</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="help">
-      <span class="tab-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
-      </span>
-      <span>Contar</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="stories">
-      <span class="tab-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-          <circle cx="9" cy="7" r="4" />
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </svg>
-      </span>
-      <span>Mural</span>
-    </button>
-  </nav>
+        <div class="ai-workspace">
+          <div class="field-group">
+            <label class="field-label" for="reportType">Tipo de golpe</label>
+            <select class="text-input" id="reportType">
+              <option value="pix_transferencia">Financeiro / Pix ou Falso Parente</option>
+              <option value="whatsapp_clonado">WhatsApp Clonado / Roubo de conta</option>
+              <option value="golpe_amor_chantagem">Amor, Catfish ou Chantagem</option>
+              <option value="compra_boleto_falso">Compras online, Boleto ou INSS</option>
+              <option value="site">Site falso / Link suspeito</option>
+              <option value="numero">Número falso / Ligação suspeita</option>
+              <option value="dados">Vazamento ou roubo de dados</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+          <div class="field-group" hidden id="reportIndicator">
+            <label class="field-label" for="reportValue">Site ou número suspeito</label>
+            <input class="text-input" id="reportValue" maxlength="180" placeholder="Ex: www.site-suspeito.com ou (11) 99999-0000" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="reportTitle">Título do relato</label>
+            <input class="text-input" id="reportTitle" maxlength="120" placeholder="Resuma o que aconteceu em uma frase" />
+          </div>
+
+          <div class="share-story-box">
+            <h3>Conte o que aconteceu</h3>
+            <p class="hint-text">
+              Seu relato será publicado como <strong id="storyAliasPreview">PatoSolar42</strong>. Não inclua nomes reais, documentos ou senhas.
+            </p>
+            <div class="story-form-row">
+              <select id="storyAgeSelect" class="text-input" aria-label="Faixa etária opcional">
+                <option value="Mulher apoiadora">Prefiro não dizer a idade</option>
+                <option value="60+ anos">Tenho 60+ anos</option>
+                <option value="40 a 59 anos">Tenho 40 a 59 anos</option>
+                <option value="18 a 39 anos">Tenho 18 a 39 anos</option>
+              </select>
+              <button class="btn-utility" id="btnDictateStory" type="button">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="22" />
+                </svg>
+                <span>Ditar relato</span>
+              </button>
+            </div>
+            <textarea id="storyMessageInput" placeholder="Descreva a situação sem incluir nomes reais, documentos ou senhas." rows="4"></textarea>
+            <button class="btn-primary btn-cta-bar" id="btnPublishStory" type="button">
+              <span>Publicar relato anônimo</span>
+              <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="M13 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav aria-label="Navegação do aplicativo" class="bottom-nav">
+      <button class="tab-btn is-active" data-tab="home" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z" />
+          </svg>
+        </span>
+        <span>Início</span>
+      </button>
+      <button class="tab-btn" data-tab="lila" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3l6 4h6l6-4-2 10-7 8-7-8z" />
+            <path d="m5 13 7 8 7-8M8 11l2 1m6-1-2 1" />
+          </svg>
+        </span>
+        <span>Lila</span>
+      </button>
+      <button class="tab-btn" data-tab="community" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10v5h4l12 5V5L7 10zM7 15l2 6h3l-2-5M22 9v6" />
+          </svg>
+        </span>
+        <span>Comunidade</span>
+      </button>
+      <button class="tab-btn" data-tab="report" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m4 20 5-1 11-11-5-5L4 14zM13 5l5 5" />
+          </svg>
+        </span>
+        <span>Relatar</span>
+      </button>
+      <button class="tab-btn" data-tab="protection" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6zM8 12l3 3 5-6" />
+          </svg>
+        </span>
+        <span>Proteção</span>
+      </button>
+    </nav>
+
+    <div aria-live="polite" class="toast" hidden id="toast" role="status"></div>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>
