@@ -13,6 +13,42 @@ const state = {
 
 const el = (id) => document.getElementById(id);
 
+async function fetchJson(url, options) {
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error("Não foi possível conectar ao servidor. Inicie o Alerta Lila com `python3 app/app.py`.");
+    }
+    throw error;
+  }
+
+  if (!response.ok) {
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+    const message =
+      payload?.error ||
+      (response.status === 404
+        ? "A API não foi encontrada. O Preview estático do VS Code não executa o backend; inicie o Alerta Lila com `python3 app/app.py`."
+        : `O servidor respondeu com erro HTTP ${response.status}. Verifique o terminal do Flask e tente novamente.`);
+    throw new Error(message);
+  }
+
+  try {
+    return await response.json();
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new Error("O servidor respondeu em um formato inválido. Confirme se o Flask está ativo.");
+    }
+    throw error;
+  }
+}
+
 function showToast(message) {
   const toast = el("toast");
   toast.textContent = message;
@@ -271,7 +307,7 @@ function renderAnalysis(data) {
 
 async function updateWhatsappMessage() {
   try {
-    const res = await fetch("/api/whatsapp-message", {
+    const data = await fetchJson("/api/whatsapp-message", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -280,11 +316,10 @@ async function updateWhatsappMessage() {
         recipient_name: el("recipientName").value,
       }),
     });
-    const data = await res.json();
     el("waMessagePreview").textContent = data.message;
     el("btnOpenWhatsapp").href = data.whatsapp_url;
-  } catch {
-    showToast("Não foi possível atualizar a mensagem agora.");
+  } catch (error) {
+    showToast(error instanceof Error ? error.message : "Não foi possível atualizar a mensagem agora.");
   }
 }
 
@@ -313,8 +348,7 @@ async function loadStories() {
   listEl.innerHTML = "<p>Carregando histórias de apoio...</p>";
 
   try {
-    const res = await fetch(`/api/stories${query}`);
-    const data = await res.json();
+    const data = await fetchJson(`/api/stories${query}`);
     const stories = data.stories || [];
     listEl.innerHTML = "";
 
@@ -355,12 +389,13 @@ async function loadStories() {
       hugBtn.addEventListener("click", async () => {
         hugBtn.disabled = true;
         try {
-          const hugRes = await fetch(`/api/stories/${story.id}/hug`, { method: "POST" });
-          const hugData = await hugRes.json();
+          const hugData = await fetchJson(`/api/stories/${story.id}/hug`, { method: "POST" });
           if (hugData.story) {
             hugCountSpan.textContent = String(hugData.story.hugs);
             showToast("Abraço enviado com carinho.");
           }
+        } catch (error) {
+          showToast(error instanceof Error ? error.message : "Não foi possível enviar o apoio.");
         } finally {
           hugBtn.disabled = false;
         }
@@ -371,12 +406,15 @@ async function loadStories() {
       card.appendChild(hugBtn);
       listEl.appendChild(card);
     });
-  } catch {
-    listEl.innerHTML = "<p>Não foi possível carregar os relatos agora.</p>";
+  } catch (error) {
+    const message = document.createElement("p");
+    message.textContent =
+      error instanceof Error ? error.message : "Não foi possível carregar os relatos agora.";
+    listEl.replaceChildren(message);
   }
 }
 
-async function generateRescueKit() {
+async function generateRescueKit(nextStep = 2) {
   const btn = el("btnGenerateKit");
   const labelSpan = btn.querySelector("span");
   btn.disabled = true;
@@ -391,12 +429,12 @@ async function generateRescueKit() {
       formData.append("screenshot", state.screenshotFile);
     }
 
-    const res = await fetch("/api/analyze", { method: "POST", body: formData });
-    const data = await res.json();
+    const data = await fetchJson("/api/analyze", { method: "POST", body: formData });
     renderAnalysis(data);
-    goToStep(2);
-  } catch {
-    showToast("Erro ao gerar seu kit. Tente novamente.");
+    goToStep(nextStep);
+  } catch (error) {
+    console.error("Não foi possível gerar o plano de proteção.", error);
+    showToast(error instanceof Error ? error.message : "Erro ao gerar seu kit. Tente novamente.");
   } finally {
     btn.disabled = false;
     if (labelSpan) labelSpan.textContent = "Montar meu plano com a Lila";
@@ -460,6 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
   el("screenshotInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    state.analysis = null;
     state.screenshotFile = file;
     el("screenshotName").textContent = file.name;
     const reader = new FileReader();
@@ -471,6 +510,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   el("btnRemoveScreenshot").addEventListener("click", () => {
+    state.analysis = null;
     state.screenshotFile = null;
     el("screenshotInput").value = "";
     el("screenshotName").textContent = "Conversa, Pix ou boleto suspeito";
@@ -482,6 +522,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".scam-tile").forEach((t) => t.classList.remove("is-selected"));
       tile.classList.add("is-selected");
       state.selectedType = tile.dataset.type;
+      state.analysis = null;
     });
   });
 
@@ -490,10 +531,15 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".time-pills .pill-btn").forEach((p) => p.classList.remove("is-selected"));
       pill.classList.add("is-selected");
       state.minutesAgo = Number(pill.dataset.minutes);
+      state.analysis = null;
     });
   });
 
-  el("btnGenerateKit").addEventListener("click", generateRescueKit);
+  el("descriptionInput").addEventListener("input", () => {
+    state.analysis = null;
+  });
+
+  el("btnGenerateKit").addEventListener("click", () => generateRescueKit());
 
   document.querySelectorAll("[data-prev]").forEach((btn) => {
     btn.addEventListener("click", () => goToStep(Number(btn.dataset.prev)));
@@ -563,7 +609,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = el("btnPublishStory");
     btn.disabled = true;
     try {
-      const res = await fetch("/api/stories", {
+      await fetchJson("/api/stories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -573,14 +619,11 @@ document.addEventListener("DOMContentLoaded", () => {
           message,
         }),
       });
-      if (res.ok) {
-        el("storyMessageInput").value = "";
-        showToast("Seu relato anônimo foi compartilhado com carinho.");
-        await loadStories();
-      } else {
-        const err = await res.json();
-        showToast(err.error || "Não foi possível publicar.");
-      }
+      el("storyMessageInput").value = "";
+      showToast("Seu relato anônimo foi compartilhado com carinho.");
+      await loadStories();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Não foi possível publicar.");
     } finally {
       btn.disabled = false;
     }
@@ -604,19 +647,11 @@ document.addEventListener("DOMContentLoaded", () => {
           await generateRescueKit();
         }
       } else if (target === "help") {
-        if (!state.analysis) {
-          const res = await fetch("/api/analyze", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              scam_type: state.selectedType,
-              minutes_ago: state.minutesAgo,
-              description: el("descriptionInput").value,
-            }),
-          });
-          renderAnalysis(await res.json());
+        if (state.analysis) {
+          goToStep(3);
+        } else {
+          await generateRescueKit(3);
         }
-        goToStep(3);
       } else if (target === "stories") {
         state.previousStepBeforeStories = state.currentStep;
         goToStep(4);

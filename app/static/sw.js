@@ -1,4 +1,4 @@
-const CACHE_NAME = "alerta-lila-v3";
+const CACHE_NAME = "alerta-lila-v4";
 const APP_SHELL = [
   "/",
   "/manifest.json",
