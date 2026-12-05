@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ampara — App de Apoio Pós-Golpe</title>
+  <meta name="theme-color" content="#8f2252" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ampara" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icon-192.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-mark" aria-hidden="true">🛡️</span>
+      <div>
+        <h1 class="brand-title">Ampara</h1>
+        <p class="brand-sub" id="aliasBadge">Modo anônimo e seguro</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn-utility" id="btnFontToggle" aria-pressed="false">
+        A+ Letra Maior
+      </button>
+      <button type="button" class="btn-utility btn-voice" id="btnSpeakScreen">
+        🔊 Ouvir esta tela
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="progress-wrap" id="progressWrap" hidden>
+      <div class="progress-label" id="progressLabel">Passo 1 de 5</div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+      </div>
+    </div>
+
+    <!-- PASSO 1: ENTRADA ACOLHEDORA -->
+    <section class="step-card" id="step-1" data-step="1">
+      <div class="hero-badge">Sem cadastro • Sem senhas • Sem julgamento</div>
+      <h2 class="step-title">Você não está sozinha. Vamos resolver isso juntas, com calma.</h2>
+      <p class="step-lead">
+        Se você caiu em um golpe agora ou desconfiou de algo, nós te guiamos passo a passo
+        com letras grandes, áudio em voz alta e mensagens já prontas para o banco e o B.O.
+      </p>
+
+      <div class="big-stack">
+        <button type="button" class="btn-primary btn-giant" id="btnStartNow">
+          🛡️ Aconteceu um golpe agora — me ajude
+        </button>
+        <button type="button" class="btn-secondary btn-large" id="btnJumpStories">
+          🤝 Quero ler relatos de outras mulheres
+        </button>
+        <button type="button" class="btn-install" id="btnInstallApp" hidden>
+          📲 Instalar Ampara no meu celular
+        </button>
+      </div>
+
+      <div class="ios-install-box" id="iosInstallBox" hidden>
+        <strong>📲 Como colocar este app na tela do iPhone:</strong>
+        <p>1. Toque no ícone de <strong>Compartilhar (⬆️)</strong> na barra do Safari.<br />2. Escolha <strong>"Adicionar à Tela de Início"</strong>.</p>
+      </div>
+    </section>
+
+    <!-- PASSO 2: TRIAGEM ZERO DIGITAÇÃO -->
+    <section class="step-card" id="step-2" data-step="2" hidden>
+      <h2 class="step-title">O que aconteceu? Escolha o jeito mais fácil para você:</h2>
+      <p class="step-lead">
+        Você pode <strong>falar</strong>, <strong>mandar uma foto/print</strong> ou apenas <strong>tocar em um dos quadros</strong> abaixo.
+      </p>
+
+      <div class="input-methods">
+        <button type="button" class="method-btn" id="btnDictate">
+          <span class="method-icon" aria-hidden="true">🎙️</span>
+          <span class="method-label" id="dictateLabel">Falar pelo microfone</span>
+          <span class="method-hint">Conte falando como no WhatsApp</span>
+        </button>
+
+        <label class="method-btn method-upload" for="screenshotInput">
+          <span class="method-icon" aria-hidden="true">📸</span>
+          <span class="method-label">Mandar print ou foto</span>
+          <span class="method-hint" id="screenshotName">Conversa, Pix ou boleto suspeito</span>
+          <input type="file" id="screenshotInput" accept="image/*" hidden />
+        </label>
+      </div>
+
+      <div class="preview-box" id="screenshotPreviewWrap" hidden>
+        <img id="screenshotPreview" alt="Prévia do print enviado" />
+        <button type="button" class="btn-link" id="btnRemoveScreenshot">Remover foto</button>
+      </div>
+
+      <div class="field-group">
+        <label for="descriptionInput" class="field-label">
+          Ou, se preferir, conte com suas palavras (opcional):
+        </label>
+        <textarea
+          id="descriptionInput"
+          rows="3"
+          placeholder="Ex: Fiz um Pix de R$ 500 achando que era minha filha..."
+        ></textarea>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Qual situação mais parece com a sua?</span>
+        <div class="scam-grid" role="radiogroup" aria-label="Tipo de golpe">
+          <button type="button" class="scam-tile" data-type="pix_transferencia">
+            <span class="tile-emoji" aria-hidden="true">💸</span>
+            <strong>Pix ou Falso Parente</strong>
+            <span>Transferiu dinheiro ou ligaram do falso banco</span>
+          </button>
+          <button type="button" class="scam-tile" data-type="whatsapp_clonado">
+            <span class="tile-emoji" aria-hidden="true">📱</span>
+            <strong>WhatsApp Clonado</strong>
+            <span>Pediram código SMS ou invadiram seu número</span>
+          </button>
+          <button type="button" class="scam-tile" data-type="golpe_amor_chantagem">
+            <span class="tile-emoji" aria-hidden="true">💔</span>
+            <strong>Amor ou Chantagem</strong>
+            <span>Perfil falso, pedido de dinheiro ou ameaça</span>
+          </button>
+          <button type="button" class="scam-tile" data-type="compra_boleto_falso">
+            <span class="tile-emoji" aria-hidden="true">🛒</span>
+            <strong>Compra, Boleto ou INSS</strong>
+            <span>Site falso, taxa falsa ou empréstimo</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Quando isso aconteceu?</span>
+        <div class="time-pills">
+          <button type="button" class="pill-btn is-selected" data-minutes="20">Agora (menos de 30 min)</button>
+          <button type="button" class="pill-btn" data-minutes="180">Hoje mais cedo</button>
+          <button type="button" class="pill-btn" data-minutes="1440">Ontem ou antes</button>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" class="btn-secondary" data-prev="1">← Voltar</button>
+        <button type="button" class="btn-primary btn-large" id="btnGenerateKit">
+          Montar meu passo a passo →
+        </button>
+      </div>
+    </section>
+
+    <!-- PASSO 3: KIT DE RESGATE IMEDIATO (BANCO + B.O.) -->
+    <section class="step-card" id="step-3" data-step="3" hidden>
+      <div class="urgent-banner" id="urgentMedBanner" hidden>
+        ⏰ <strong>URGENTE (Janela do Pix):</strong> Ligue para o banco agora mesmo antes de qualquer outra coisa!
+      </div>
+
+      <div class="empathy-box">
+        <h2 class="step-title" id="resultTitle">Seu Plano de Proteção</h2>
+        <p class="empathy-text" id="welcomeText"></p>
+      </div>
+
+      <div class="action-panel">
+        <div class="panel-head">
+          <h3>1. O que ler ao ligar para o seu banco</h3>
+          <button type="button" class="btn-small-voice" id="btnSpeakScript">🔊 Ouvir roteiro</button>
+        </div>
+        <p class="immediate-tip" id="immediateActionText"></p>
+        <blockquote class="script-quote" id="bankScriptText"></blockquote>
+        <button type="button" class="btn-copy" data-copy-target="bankScriptText">
+          📋 Copiar roteiro do banco
+        </button>
+      </div>
+
+      <div class="action-panel">
+        <div class="panel-head">
+          <h3>2. Texto pronto para o Boletim de Ocorrência (B.O.)</h3>
+        </div>
+        <p class="hint-text">Você não precisa escrever tudo do zero. Copie este texto e cole no site da Delegacia Online:</p>
+        <div class="bo-box" id="boDraftText"></div>
+        <button type="button" class="btn-copy" data-copy-target="boDraftText">
+          📋 Copiar texto do B.O.
+        </button>
+      </div>
+
+      <div class="glossary-panel">
+        <h3>📖 Traduzindo as palavras difíceis</h3>
+        <div id="glossaryList" class="glossary-list"></div>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" class="btn-secondary" data-prev="2">← Alterar relato</button>
+        <button type="button" class="btn-primary btn-large" data-next="4">
+          Próximo: Proteger e pedir apoio →
+        </button>
+      </div>
+    </section>
+
+    <!-- PASSO 4: ESCUDO 2º GOLPE + PONTE SEM VERGONHA (WHATSAPP) -->
+    <section class="step-card" id="step-4" data-step="4" hidden>
+      <h2 class="step-title">Proteção extra e ajuda sem vergonha</h2>
+
+      <div class="warning-panel">
+        <h3>🛡️ Cuidado com o "2º Golpe" (Golpe do Resgate)</h3>
+        <p id="secondScamText"></p>
+      </div>
+
+      <div class="action-panel">
+        <h3>✅ Seus próximos passos (marque o que já fez)</h3>
+        <div id="checklistItems" class="checklist"></div>
+      </div>
+
+      <div class="whatsapp-panel">
+        <h3>💚 Botão "Me ajuda a contar" (WhatsApp)</h3>
+        <p class="hint-text">
+          Muitas mulheres ficam com medo de contar para a família e serem julgadas.
+          Nós escrevemos uma mensagem calma e respeitosa para você enviar a alguém de confiança:
+        </p>
+
+        <div class="who-row">
+          <label class="field-label" for="recipientRelation">Para quem você quer mandar?</label>
+          <div class="relation-pills" id="relationPills">
+            <button type="button" class="pill-btn is-selected" data-relation="filho(a)">Filha / Filho</button>
+            <button type="button" class="pill-btn" data-relation="amiga">Amiga</button>
+            <button type="button" class="pill-btn" data-relation="irmã(o)">Irmã / Irmão</button>
+          </div>
+          <input
+            type="text"
+            id="recipientName"
+            class="text-input"
+            placeholder="Nome da pessoa (opcional, ex: Ana)"
+          />
+        </div>
+
+        <div class="wa-preview" id="waMessagePreview"></div>
+
+        <div class="wa-actions">
+          <a id="btnOpenWhatsapp" class="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+            💬 Abrir no WhatsApp para enviar
+          </a>
+          <button type="button" class="btn-copy" data-copy-target="waMessagePreview">
+            📋 Copiar mensagem
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" class="btn-secondary" data-prev="3">← Voltar ao kit</button>
+        <button type="button" class="btn-primary btn-large" id="btnGoToStories">
+          Ver mulheres que superaram isso →
+        </button>
+      </div>
+    </section>
+
+    <!-- PASSO 5: REDE ANÔNIMA DE APOIO -->
+    <section class="step-card" id="step-5" data-step="5" hidden>
+      <h2 class="step-title">Mural "Não Foi Só Com Você"</h2>
+      <p class="step-lead">
+        Histórias anônimas de mulheres reais que passaram pela mesma situação e estão aqui para te dar força.
+      </p>
+
+      <div class="filter-row">
+        <button type="button" class="pill-btn is-selected" id="btnFilterMatch">Mesmo tipo de golpe</button>
+        <button type="button" class="pill-btn" id="btnFilterAll">Ver todas as histórias</button>
+      </div>
+
+      <div id="storiesList" class="stories-list"></div>
+
+      <div class="share-story-box">
+        <h3>🌸 Quer deixar uma palavra de força anônima?</h3>
+        <p class="hint-text">
+          Seu relato aparecerá como <strong id="storyAliasPreview">CorujaSegura</strong>. Nunca mostramos seu nome real.
+        </p>
+        <div class="story-form-row">
+          <select id="storyAgeSelect" class="text-input" aria-label="Faixa etária opcional">
+            <option value="60+ anos">Tenho 60+ anos</option>
+            <option value="40 a 59 anos">Tenho 40 a 59 anos</option>
+            <option value="18 a 39 anos">Tenho 18 a 39 anos</option>
+            <option value="Mulher apoiadora">Prefiro não dizer a idade</option>
+          </select>
+          <button type="button" class="btn-utility" id="btnDictateStory">🎙️ Ditar relato</button>
+        </div>
+        <textarea
+          id="storyMessageInput"
+          rows="3"
+          placeholder="Ex: Eu também passei por isso e hoje estou bem. Você não está sozinha..."
+        ></textarea>
+        <button type="button" class="btn-primary" id="btnPublishStory">
+          Enviar abraço e relato anônimo
+        </button>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" class="btn-secondary" id="btnBackFromStories">← Voltar</button>
+        <button type="button" class="btn-secondary" id="btnRestart">🏠 Início</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegação do aplicativo">
+    <button type="button" class="tab-btn is-active" data-tab="home">
+      <span class="tab-icon" aria-hidden="true">🏠</span>
+      <span>Início</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="rescue">
+      <span class="tab-icon" aria-hidden="true">🛡️</span>
+      <span>Resgate</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="help">
+      <span class="tab-icon" aria-hidden="true">💚</span>
+      <span>Contar</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="stories">
+      <span class="tab-icon" aria-hidden="true">🤝</span>
+      <span>Mural</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
