@@ -1,3 +1,4 @@
+
 """Servidor Flask do MVP Ampara — Apoio pós-golpe acessível para mulheres."""
 
 from __future__ import annotations
