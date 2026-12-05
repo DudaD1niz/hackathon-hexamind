@@ -1,3 +1,6 @@
+# hackathon-hexamind
+
+##
 <div align="center">
   <img src="app/static/icon-192.png" alt="Logo do Alerta Lila" width="140">
 
