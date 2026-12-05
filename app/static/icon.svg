@@ -1,5 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#8f2252"/>
-  <path d="M64 20 L98 34 V62 C98 85 83 101 64 110 C45 101 30 85 30 62 V34 Z" fill="#ffffff"/>
-  <path d="M64 46 C59 40 50 41 48 49 C46 56 54 64 64 72 C74 64 82 56 80 49 C78 41 69 40 64 46 Z" fill="#8f2252"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#193f38"/>
+      <stop offset="100%" stop-color="#102f2a"/>
+    </linearGradient>
+    <linearGradient id="foxStroke" x1="22" y1="22" x2="106" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e2f5a2"/>
+      <stop offset="68%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d8c8f2"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bgGrad)"/>
+  <g stroke="url(#foxStroke)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Continuous outer-ear to rounded nose tip to outer-ear -->
+    <path d="M 27 25 C 25 46 33 61 48 73 C 58 81 59 99 64 99 C 69 99 70 81 80 73 C 95 61 103 46 101 25"/>
+    <!-- Center V-brow to both ear tips -->
+    <path d="M 27 25 C 43 37 56 50 64 69 C 72 50 85 37 101 25"/>
+    <!-- Left inner ear loop -> cheek flare -> rounded nose -->
+    <path d="M 43 39 C 46 53 38 64 25 77 C 21 81 22 85 28 84 C 44 82 54 88 64 99"/>
+    <!-- Right inner ear loop -> cheek flare -> rounded nose -->
+    <path d="M 85 39 C 82 53 90 64 103 77 C 107 81 106 85 100 84 C 84 82 74 88 64 99"/>
+  </g>
 </svg>

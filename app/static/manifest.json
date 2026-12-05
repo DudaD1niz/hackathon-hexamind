@@ -1,13 +1,13 @@
 {
-  "name": "Ampara — Apoio Pós-Golpe",
-  "short_name": "Ampara",
-  "description": "Guia acolhedor e acessível para mulheres resolverem golpes digitais passo a passo.",
+  "name": "Alerta Lila — Agente de IA e Apoio Pós-Golpe",
+  "short_name": "Alerta Lila",
+  "description": "Guia acolhedor com a agente de IA Lila para mulheres resolverem golpes digitais passo a passo.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fffaf5",
-  "theme_color": "#8f2252",
+  "background_color": "#f8f8f5",
+  "theme_color": "#000000",
   "lang": "pt-BR",
   "icons": [
     {

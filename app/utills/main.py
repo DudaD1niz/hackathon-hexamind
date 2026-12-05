@@ -1,4 +1,4 @@
-"""Ponto de entrada alternativo para iniciar o servidor Ampara."""
+"""Ponto de entrada alternativo para iniciar o servidor Alerta Lila."""
 
 from __future__ import annotations
 

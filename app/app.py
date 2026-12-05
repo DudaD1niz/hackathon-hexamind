@@ -1,4 +1,4 @@
-"""Servidor Flask do MVP Ampara — Apoio pós-golpe acessível para mulheres."""
+"""Servidor Flask do MVP Alerta Lila — apoio pós-golpe acessível para mulheres."""
 
 from __future__ import annotations
 
@@ -98,9 +98,19 @@ def create_app() -> Flask:
     def whatsapp_message():
         payload = request.get_json(silent=True) or {}
         scam_type = payload.get("scam_type", "pix_transferencia")
+        if not isinstance(scam_type, str) or scam_type not in SCAM_CATALOG:
+            scam_type = "pix_transferencia"
+
         recipient_label = payload.get("recipient_label", "filho(a)")
         recipient_name = payload.get("recipient_name", "")
         custom_note = payload.get("custom_note", "")
+        if not isinstance(recipient_label, str):
+            recipient_label = "filho(a)"
+        if not isinstance(recipient_name, str):
+            recipient_name = ""
+        if not isinstance(custom_note, str):
+            custom_note = ""
+
         return jsonify(
             build_whatsapp_help_message(
                 scam_type=scam_type,
