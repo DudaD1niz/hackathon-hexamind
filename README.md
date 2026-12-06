@@ -194,13 +194,14 @@ https://alertalila.onrender.com/
 https://youtube.com/shorts/VEZl5tDMFSs
 
 
-## Integrantes — Equipe Hexamind
+## Equipe Hexamind
 
-- Beatriz Amaral Carneiro
-- Anne Stefanie Fernandes da Cruz
-- Maria Eduarda Diniz Coelho da Fonseca
-- Sofia Estrela Bernardes
-
+| Função na história | Quem |
+|---------|---------|
+| Entender o problema (briefing, dados, pesquisa) | Anne, Beatriz, Maria Eduarda, Sofia |
+| Desenhar a solução e a experiência  | Beatriz, Maria Eduarda (solução, front-end, login e relatos da comunidade) |
+| Construir o protótipo | Beatriz (full-stack) |
+| Organização do Pitch | Sofia (slides, fluxograma, documentação) e Anne (construção e pesquisa do pitch) |
 ---
 
 Projeto desenvolvido para o **Hackathon Conectadas 2026 — Desafio 3: Segurança e Letramento Digital**.
