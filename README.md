@@ -190,6 +190,10 @@ Nosso objetivo é que nenhuma mulher precise enfrentar sozinha a dúvida, o medo
 ## Live Demo
 https://alertalila.onrender.com/
 
+## Tutorial - Youtube
+https://youtube.com/shorts/VEZl5tDMFSs
+
+
 ## Integrantes — Equipe Hexamind
 
 - Beatriz Amaral Carneiro
