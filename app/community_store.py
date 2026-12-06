@@ -25,7 +25,7 @@ SEED_STORIES = [
         "",
         18,
         18,
-        "Exemplo de superação",
+        "Relato fictício",
     ),
     (
         "CapivaraAtenta77",
@@ -40,7 +40,7 @@ SEED_STORIES = [
         "",
         11,
         11,
-        "Exemplo de superação",
+        "Relato fictício",
     ),
     (
         "AbelhaObservadora31",
@@ -55,7 +55,7 @@ SEED_STORIES = [
         "",
         24,
         24,
-        "Exemplo de superação",
+        "Relato fictício",
     ),
     (
         "BorboletaSegura15",
@@ -69,7 +69,7 @@ SEED_STORIES = [
         "",
         9,
         9,
-        "Exemplo de superação",
+        "Relato fictício",
     ),
     (
         "TartarugaEsperta18",
@@ -84,7 +84,7 @@ SEED_STORIES = [
         "",
         32,
         32,
-        "Exemplo de superação",
+        "Relato fictício",
     ),
     (
         "RaposaCorajosa88",
@@ -98,7 +98,7 @@ SEED_STORIES = [
         "",
         14,
         14,
-        "Exemplo de superação",
+        "Relato fictício",
     ),
     (
         "LontraLigada23",
@@ -112,7 +112,7 @@ SEED_STORIES = [
         "",
         16,
         16,
-        "Exemplo de superação",
+        "Relato fictício",
     ),
     (
         "AraraObservadora50",
@@ -126,7 +126,7 @@ SEED_STORIES = [
         "",
         21,
         21,
-        "Exemplo de superação",
+        "Relato fictício",
     ),
 ]
 
@@ -351,6 +351,10 @@ def init_db(db_path: Path | str | None = None) -> Path:
                     "UPDATE stories SET avatar = ?, likes = ? WHERE id = ?",
                     (av, likes_val, r["id"]),
                 )
+
+        conn.execute(
+            "UPDATE stories SET time_label = 'Relato fictício' WHERE time_label = 'Exemplo de superação'"
+        )
 
         registry_count = conn.execute("SELECT COUNT(*) FROM stories WHERE indicator != ''").fetchone()[0]
         if registry_count == 0:

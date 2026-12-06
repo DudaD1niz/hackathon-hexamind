@@ -2386,3 +2386,105 @@ textarea:focus,
     padding: 22px;
   }
 }
+
+/* COMUNIDADE: apresentação compacta para navegação móvel */
+#step-5 {
+  padding: 18px;
+}
+
+#step-5 .step-title {
+  font-size: 1.5625em;
+  margin-bottom: 6px;
+}
+
+#step-5 .step-lead {
+  font-size: 0.875em;
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+
+#step-5 .community-tabs {
+  margin-bottom: 12px;
+}
+
+#step-5 .community-tabs button {
+  border-radius: 9px;
+  padding: 10px 4px;
+  white-space: normal;
+}
+
+#step-5 .community-tabs button:not([aria-selected="true"]) {
+  background: transparent;
+}
+
+#step-5 .filter-row {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+#step-5 .filter-row button {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 4px;
+  font-size: 0.6875em;
+  font-weight: 600;
+  white-space: normal;
+}
+
+#step-5 .filter-row button.is-selected {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+#step-5 .story-card {
+  padding: 14px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+
+#step-5 .story-card h3 {
+  font-size: 1.0625em;
+  line-height: 1.35;
+  margin: 12px 0 8px;
+}
+
+#step-5 .story-card p {
+  font-size: 0.875em;
+  line-height: 1.55;
+}
+
+#step-5 .report-actions {
+  gap: 16px;
+  padding-top: 8px;
+}
+
+#step-5 .report-actions button {
+  border: 0;
+  background: transparent;
+  padding: 6px 3px;
+  color: var(--muted);
+  font-size: 0.8125em;
+}
+
+#step-5 .report-actions button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+
+#step-5 .heart-action[aria-pressed="true"] {
+  background: transparent;
+}
+
+#step-5 .nav-row {
+  display: none;
+}
+
+#step-5 .demo-label {
+  font-size: 0.6875em;
+  line-height: 1.4;
+}
