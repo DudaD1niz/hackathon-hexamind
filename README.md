@@ -190,6 +190,9 @@ Nosso objetivo é que nenhuma mulher precise enfrentar sozinha a dúvida, o medo
 ## Live Demo
 https://alertalila.onrender.com/
 
+## Apresentação Pitch
+https://www.canva.com/design/DAHc4PaFyAc/i0nFu3d6QQZiwjoRvXdneA/edit
+
 ## Integrantes — Equipe Hexamind
 
 - Beatriz Amaral Carneiro
@@ -201,6 +204,6 @@ https://alertalila.onrender.com/
 
 Projeto desenvolvido para o **Hackathon Conectadas 2026 — Desafio 3: Segurança e Letramento Digital**.
 
-> Segurança digital não deveria ser um privilégio de quem entende de tecnologia.
+> Segurança digital é um direito para todos e não um privilégio de quem entende de tecnologia.
 >
 > **LILA: mais do que identificar ameaças, queremos ensinar, orientar e proteger.**
