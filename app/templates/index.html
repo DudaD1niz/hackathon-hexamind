@@ -70,7 +70,16 @@
           <label for="generatedAlias">Seu pseudônimo</label>
           <div class="alias-row">
             <input id="generatedAlias" readonly />
-            <button aria-label="Sortear outro nome" class="dice" id="rollAlias" type="button" title="Sortear outro nome">🎲</button>
+            <button aria-label="Sortear outro nome" class="dice" id="rollAlias" type="button" title="Sortear outro nome">
+              <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="22">
+                <rect height="18" rx="3" width="18" x="3" y="3"></rect>
+                <circle cx="8" cy="8" r="1"></circle>
+                <circle cx="16" cy="8" r="1"></circle>
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="8" cy="16" r="1"></circle>
+                <circle cx="16" cy="16" r="1"></circle>
+              </svg>
+            </button>
           </div>
           <small>O dado sorteia um novo nome anônimo para você.</small>
           <label for="newPassword">Senha</label>
@@ -148,7 +157,9 @@
         <h2>Conheça o Alerta Lila.</h2>
         <p>Aprenda a conversar com a Lila, montar seu kit de resgate e consultar a comunidade.</p>
         <button aria-label="Simular reprodução e ir ao início" class="video-demo" id="tutorialPlay" type="button">
-          <span>▶</span>
+          <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"></path>
+          </svg>
           <strong>Como usar o Alerta Lila</strong>
           <small>01:30 · Guia ilustrativo</small>
         </button>
@@ -156,7 +167,17 @@
       </div>
 
       <p class="access-error" hidden id="accessError" role="alert"></p>
-      <footer class="login-footer">Privacidade por padrão. Segurança para todos.</footer>
+      <footer class="login-footer">
+        <div class="appearance-controls access-appearance-controls" role="group" aria-label="Opções de aparência">
+          <button class="btn-utility appearance-toggle" type="button" data-appearance-mode="dark" aria-pressed="false">
+            Modo escuro: desativado
+          </button>
+          <button class="btn-utility appearance-toggle" type="button" data-appearance-mode="contrast" aria-pressed="false">
+            Alto contraste: desativado
+          </button>
+        </div>
+        <span>Privacidade por padrão. Segurança para todos.</span>
+      </footer>
     </div>
   </section>
 
@@ -201,14 +222,14 @@
         </button>
 
         <button aria-controls="profileMenu" aria-expanded="false" class="profile-toggle" id="profileToggle" type="button">
-          <span class="profile-avatar" id="profileAvatar">🦆</span>
+          <span class="profile-avatar" id="profileAvatar">PA</span>
           <span class="profile-label" id="profileName">PatoSolar42</span>
           <span aria-hidden="true">⌄</span>
         </button>
 
         <div class="profile-menu" hidden id="profileMenu">
           <div class="profile-heading">
-            <span class="profile-avatar" id="menuAvatar">🦆</span>
+            <span class="profile-avatar" id="menuAvatar">PA</span>
             <div>
               <strong id="menuName">PatoSolar42</strong>
               <small id="menuStatus">Seu perfil</small>
@@ -230,6 +251,17 @@
         <button aria-label="Fechar" id="closeProfile" type="button">×</button>
       </div>
       <div id="profileDialogBody"></div>
+      <section class="profile-appearance" id="profileAppearance" aria-labelledby="profileAppearanceTitle" hidden>
+        <h3 id="profileAppearanceTitle">Aparência e contraste</h3>
+        <div class="appearance-controls" role="group" aria-label="Opções de aparência">
+          <button class="btn-utility appearance-toggle" type="button" data-appearance-mode="dark" aria-pressed="false">
+            Modo escuro: desativado
+          </button>
+          <button class="btn-utility appearance-toggle" type="button" data-appearance-mode="contrast" aria-pressed="false">
+            Alto contraste: desativado
+          </button>
+        </div>
+      </section>
     </dialog>
 
     <main class="container">
@@ -287,6 +319,30 @@
               <path d="M5 12h14" />
               <path d="M13 5l7 7-7 7" />
             </svg>
+          </button>
+        </div>
+
+        <div class="home-shortcut-grid" aria-label="Mais opções">
+          <button type="button" class="home-shortcut" id="homePhoto">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <circle cx="8.5" cy="9" r="1.5" />
+              <path d="m21 15-5-5L5 20" />
+            </svg>
+            <span><strong>Analisar foto ou print</strong><small>Envie uma imagem suspeita para a triagem.</small></span>
+          </button>
+          <button type="button" class="home-shortcut" id="homeSimilarStories">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-4-4" />
+            </svg>
+            <span><strong>Histórias parecidas com a minha</strong><small>Busque relatos por assunto ou palavra-chave.</small></span>
+          </button>
+          <button type="button" class="home-shortcut" id="homeSolutions">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6m-5 3h4m-6-6a6 6 0 1 1 8 0l-1 3H9z" />
+            </svg>
+            <span><strong>Procurar soluções</strong><small>Orientações para cada tipo de golpe.</small></span>
           </button>
         </div>
 
@@ -828,6 +884,23 @@
             </button>
           </div>
         </div>
+      </section>
+
+      <section class="step-card home-solutions" id="step-10" data-step="10" hidden>
+        <span class="tag-pill tag-lime">ORIENTAÇÕES PRÁTICAS</span>
+        <h2 class="step-title">Procurar soluções</h2>
+        <p class="step-lead">Escolha a situação para receber um plano de proteção específico.</p>
+        <div class="solution-options" id="solutionOptions" aria-label="Tipos de golpe"></div>
+      </section>
+
+      <section class="step-card" id="step-11" data-step="11" hidden>
+        <span class="tag-pill tag-lime">REDE DE APOIO</span>
+        <h2 class="step-title">Histórias parecidas com a minha</h2>
+        <p class="step-lead">Procure relatos por assunto ou palavra-chave.</p>
+        <label class="field-label" for="homeStorySearch">Buscar nos relatos da comunidade</label>
+        <input class="text-input" id="homeStorySearch" type="search" placeholder="Ex.: Pix, WhatsApp, compras online" autocomplete="off" />
+        <div class="story-search-results" id="homeSearchResults" aria-live="polite" aria-busy="false"></div>
+        <button class="btn-secondary" id="homeAllStories" type="button">Ver toda a comunidade</button>
       </section>
     </main>
 

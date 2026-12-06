@@ -1,13 +1,13 @@
 const AVATARS = {
-  pato: "🦆",
-  raposa: "🦊",
-  coruja: "🦉",
-  gato: "🐱",
-  capivara: "🐹",
-  lontra: "🦦",
-  panda: "🐼",
-  coelho: "🐰",
-  urso: "🐻",
+  pato: "PA",
+  raposa: "RA",
+  coruja: "CO",
+  gato: "GA",
+  capivara: "CA",
+  lontra: "LO",
+  panda: "PD",
+  coelho: "CH",
+  urso: "UR",
 };
 
 const HABITS = [
@@ -20,6 +20,26 @@ const HABITS = [
   ["Uso sites de namoro ou redes de amizade", "Golpes de relacionamento"],
   ["Jogo online ou compro itens de jogos", "Falsas vendas e roubo de contas"],
 ];
+
+const SOLUTION_OPTIONS = [
+  ["pix_transferencia", "Golpes financeiros e Pix", "Falso parente, transferência ou falsa central bancária."],
+  ["whatsapp_clonado", "Conta invadida ou WhatsApp clonado", "Roubo de conta, código SMS ou pedidos em seu nome."],
+  ["golpe_amor_chantagem", "Falso perfil ou chantagem", "Golpe afetivo, ameaça ou pedido de dinheiro."],
+  ["compra_boleto_falso", "Compras, sites e boletos falsos", "Loja falsa, boleto suspeito ou cobrança indevida."],
+];
+
+const APPEARANCE_MODES = {
+  dark: {
+    className: "dark-mode",
+    label: "Modo escuro",
+    storageKey: "alerta_lila_dark_mode",
+  },
+  contrast: {
+    className: "high-contrast",
+    label: "Alto contraste",
+    storageKey: "alerta_lila_high_contrast",
+  },
+};
 
 const state = {
   currentStep: 1,
@@ -38,6 +58,9 @@ const state = {
   lilaStarted: false,
   lastLilaMessage: "",
   suggestedScamType: null,
+  homeSearchStories: [],
+  homeSearchError: "",
+  homeSearchRequestId: 0,
 };
 
 const el = (id) => document.getElementById(id);
@@ -258,9 +281,9 @@ function showAccessPanel(panelId) {
 function renderAvatarContent(container, isGuest, avatarKey) {
   if (!container) return;
   if (isGuest) {
-    container.innerHTML = '<img alt="Perfil anônimo" src="/static/fox-agent.png" />';
+    container.textContent = "AL";
   } else {
-    container.textContent = AVATARS[avatarKey] || "🦆";
+    container.textContent = AVATARS[avatarKey] || "AL";
   }
 }
 
@@ -364,7 +387,7 @@ function goToStep(stepNumber) {
   }
 
   if (topBack) {
-    topBack.hidden = ![2, 3, 4, 7].includes(stepNumber);
+    topBack.hidden = ![2, 3, 4, 7, 10, 11].includes(stepNumber);
   }
 
   updateBottomTabs(stepNumber);
@@ -584,7 +607,7 @@ function renderCommentElement(comment) {
 
   const av = document.createElement("span");
   av.className = "community-avatar";
-  av.textContent = comment.avatar || "🦉";
+  av.textContent = comment.alias?.trim().slice(0, 2).toLocaleUpperCase("pt-BR") || "AL";
 
   const content = document.createElement("div");
   const author = document.createElement("strong");
@@ -606,13 +629,14 @@ function renderCommentElement(comment) {
 function makeCommunityCard(story) {
   const card = document.createElement("article");
   card.className = "story-card";
+  card.dataset.storyId = String(story.id);
 
   const meta = document.createElement("div");
   meta.className = "community-meta";
 
   const av = document.createElement("span");
   av.className = "community-avatar";
-  av.textContent = story.avatar || "🦊";
+  av.textContent = story.alias?.trim().slice(0, 2).toLocaleUpperCase("pt-BR") || "AL";
 
   const metaText = document.createElement("div");
   const alias = document.createElement("strong");
@@ -807,10 +831,9 @@ function showCommunityRegistry(show) {
   el("communityStoriesTab").setAttribute("aria-selected", String(!show));
   el("communityRegistryTab").setAttribute("aria-selected", String(show));
   if (show) {
-    loadRegistry();
-  } else {
-    loadStories();
+    return loadRegistry();
   }
+  return loadStories();
 }
 
 function openCommunity(showRegistry = false) {
@@ -818,7 +841,118 @@ function openCommunity(showRegistry = false) {
     state.previousStepBeforeStories = state.currentStep;
   }
   goToStep(5);
-  showCommunityRegistry(showRegistry);
+  return showCommunityRegistry(showRegistry);
+}
+
+function renderHomeStorySearchResults() {
+  const results = el("homeSearchResults");
+  if (state.homeSearchError) {
+    results.textContent = state.homeSearchError;
+    return;
+  }
+
+  const query = el("homeStorySearch").value.trim().toLocaleLowerCase("pt-BR");
+  const matches = state.homeSearchStories.filter((story) =>
+    [story.title, story.message, story.alias, story.scam_type, story.age_band]
+      .filter(Boolean)
+      .join(" ")
+      .toLocaleLowerCase("pt-BR")
+      .includes(query),
+  );
+  results.replaceChildren();
+
+  if (!matches.length) {
+    const empty = document.createElement("p");
+    empty.textContent = query
+      ? "Nenhum relato encontrado. Tente outro assunto."
+      : "Ainda não há relatos publicados.";
+    results.append(empty);
+    return;
+  }
+
+  matches.forEach((story) => {
+    const button = document.createElement("button");
+    button.className = "story-search-result";
+    button.type = "button";
+
+    const title = document.createElement("strong");
+    title.textContent = story.title || "Relato da comunidade";
+
+    const excerpt = document.createElement("span");
+    const message = story.message || "";
+    excerpt.textContent = message.length > 150 ? `${message.slice(0, 150)}…` : message;
+
+    const meta = document.createElement("small");
+    meta.textContent = [story.alias, story.time_label || "Comunidade"].filter(Boolean).join(" · ");
+
+    button.append(title, excerpt, meta);
+    button.addEventListener("click", () => openCommunityStory(story.id));
+    results.append(button);
+  });
+}
+
+async function loadHomeStorySearch() {
+  const results = el("homeSearchResults");
+  const requestId = ++state.homeSearchRequestId;
+  state.homeSearchError = "";
+  results.setAttribute("aria-busy", "true");
+  results.textContent = "Carregando relatos da comunidade...";
+
+  try {
+    const data = await fetchJson("/api/stories?kind=stories");
+    if (requestId !== state.homeSearchRequestId) return;
+    state.homeSearchStories = data.stories || [];
+    renderHomeStorySearchResults();
+  } catch (error) {
+    if (requestId !== state.homeSearchRequestId) return;
+    state.homeSearchError = error.message;
+    renderHomeStorySearchResults();
+  } finally {
+    if (requestId === state.homeSearchRequestId) {
+      results.setAttribute("aria-busy", "false");
+    }
+  }
+}
+
+async function openCommunityStory(storyId) {
+  state.storyFilterMatch = false;
+  el("btnFilterAll").classList.add("is-selected");
+  el("btnFilterMatch").classList.remove("is-selected");
+  await openCommunity(false);
+
+  const card = [...el("storiesList").querySelectorAll(".story-card")].find(
+    (item) => item.dataset.storyId === String(storyId),
+  );
+  if (!card) {
+    showToast("Este relato não está disponível na comunidade agora.");
+    return;
+  }
+
+  card.tabIndex = -1;
+  card.focus({ preventScroll: true });
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function generateSolutionKit(scamType, button) {
+  button.disabled = true;
+  state.selectedType = scamType;
+  try {
+    const data = await fetchJson("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scam_type: scamType,
+        minutes_ago: 9999,
+        description: "",
+      }),
+    });
+    renderAnalysis(data);
+    goToStep(3);
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 /* ---------------- PERFIL MODAL, PROTEÇÃO E NOTIFICAÇÕES ---------------- */
@@ -884,6 +1018,7 @@ function openProfileDialog(kind) {
     addPara("Este protótipo oferece orientações informativas e não substitui canais oficiais de bancos ou autoridades.");
   }
 
+  el("profileAppearance").hidden = kind !== "settings";
   el("profileDialog").showModal();
 }
 
@@ -913,6 +1048,43 @@ function setupProtectionToggles() {
       status.hidden = !checkbox.checked;
     };
   });
+}
+
+function syncAppearanceControls() {
+  const darkMode = document.body.classList.contains(APPEARANCE_MODES.dark.className);
+  const highContrast = document.body.classList.contains(APPEARANCE_MODES.contrast.className);
+
+  document.querySelectorAll("[data-appearance-mode]").forEach((button) => {
+    const mode = APPEARANCE_MODES[button.dataset.appearanceMode];
+    if (!mode) return;
+    const enabled = document.body.classList.contains(mode.className);
+    button.setAttribute("aria-pressed", String(enabled));
+    button.textContent = `${mode.label}: ${enabled ? "ativado" : "desativado"}`;
+  });
+
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) {
+    themeColor.content = darkMode ? (highContrast ? "#000000" : "#14121a") : highContrast ? "#ffffff" : "#6925c9";
+  }
+}
+
+function setupAppearanceControls() {
+  Object.values(APPEARANCE_MODES).forEach((mode) => {
+    document.body.classList.toggle(mode.className, localStorage.getItem(mode.storageKey) === "true");
+  });
+
+  document.querySelectorAll("[data-appearance-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const mode = APPEARANCE_MODES[button.dataset.appearanceMode];
+      if (!mode) return;
+      const enabled = !document.body.classList.contains(mode.className);
+      document.body.classList.toggle(mode.className, enabled);
+      localStorage.setItem(mode.storageKey, String(enabled));
+      syncAppearanceControls();
+    });
+  });
+
+  syncAppearanceControls();
 }
 
 /* ---------------- PWA INSTALL ---------------- */
@@ -959,6 +1131,8 @@ function setupPwaInstall() {
 /* ---------------- INICIALIZAÇÃO DOM ---------------- */
 
 document.addEventListener("DOMContentLoaded", () => {
+  setupAppearanceControls();
+
   // Avatares e hábitos do onboarding
   Object.entries(AVATARS).forEach(([name, symbol]) => {
     const b = document.createElement("button");
@@ -1169,6 +1343,8 @@ document.addEventListener("DOMContentLoaded", () => {
   el("btnTopBack").onclick = () => {
     if (state.currentStep === 7) {
       goToStep(state.previousStepBeforeNotifications || 1);
+    } else if ([10, 11].includes(state.currentStep)) {
+      goToStep(1);
     } else if (state.currentStep > 1) {
       goToStep(state.currentStep - 1);
     }
@@ -1178,6 +1354,31 @@ document.addEventListener("DOMContentLoaded", () => {
   el("btnStartNow").onclick = () => goToStep(2);
   el("openLila").onclick = openLilaChat;
   el("btnJumpStories").onclick = () => openCommunity(false);
+  el("homePhoto").onclick = () => {
+    goToStep(2);
+    el("screenshotInput").click();
+  };
+  el("homeSimilarStories").onclick = () => {
+    el("homeStorySearch").value = "";
+    goToStep(11);
+    loadHomeStorySearch();
+  };
+  el("homeStorySearch").oninput = renderHomeStorySearchResults;
+  el("homeAllStories").onclick = () => openCommunity(false);
+  el("homeSolutions").onclick = () => goToStep(10);
+
+  SOLUTION_OPTIONS.forEach(([scamType, title, description]) => {
+    const button = document.createElement("button");
+    button.className = "solution-option";
+    button.type = "button";
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    const detail = document.createElement("small");
+    detail.textContent = description;
+    button.append(heading, detail);
+    button.addEventListener("click", () => generateSolutionKit(scamType, button));
+    el("solutionOptions").append(button);
+  });
 
   // Triagem Multimodal (Passo 2)
   el("btnDictate").onclick = () => {

@@ -1292,7 +1292,7 @@ textarea:focus,
   justify-content: center;
   border-radius: 50%;
   background: var(--lavender);
-  font-size: 20px;
+  font-size: 14px;
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -1672,11 +1672,12 @@ textarea:focus,
 }
 
 .dice {
+  display: grid;
+  place-items: center;
   border: 0;
   border-radius: 12px;
   background: var(--lavender);
   color: var(--primary);
-  font-size: 24px;
   min-width: 52px;
   cursor: pointer;
 }
@@ -1692,7 +1693,8 @@ textarea:focus,
   border: 2px solid transparent;
   background: #f0e8ff;
   border-radius: 14px;
-  font-size: 28px;
+  font-size: 15px;
+  font-weight: 750;
   cursor: pointer;
 }
 
@@ -1795,8 +1797,9 @@ textarea:focus,
   cursor: pointer;
 }
 
-.video-demo span {
-  font-size: 30px;
+.video-demo svg {
+  width: 30px;
+  height: 30px;
 }
 
 .video-demo small {
@@ -2142,7 +2145,7 @@ textarea:focus,
   flex: none;
   width: 40px;
   height: 40px;
-  font-size: 22px;
+  font-size: 14px;
   overflow: hidden;
 }
 
@@ -2187,7 +2190,7 @@ textarea:focus,
 .reply .community-avatar {
   width: 32px;
   height: 32px;
-  font-size: 17px;
+  font-size: 12px;
 }
 
 .report-actions {
@@ -2487,4 +2490,484 @@ textarea:focus,
 #step-5 .demo-label {
   font-size: 0.6875em;
   line-height: 1.4;
+}
+
+.home-shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.home-shortcut {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 82px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.home-shortcut:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.home-shortcut > .ui-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+
+.home-shortcut > span {
+  display: grid;
+  gap: 3px;
+}
+
+.home-shortcut small,
+.solution-option small,
+.story-search-result small {
+  color: var(--muted);
+  font-size: 0.82em;
+  line-height: 1.4;
+}
+
+.solution-options,
+.story-search-results {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.solution-option,
+.story-search-result {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.solution-option:hover,
+.story-search-result:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.story-search-result span {
+  color: var(--ink);
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+.profile-appearance {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.profile-appearance h3 {
+  margin: 0 0 8px;
+  font-size: 1em;
+}
+
+.appearance-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.appearance-toggle {
+  white-space: normal;
+}
+
+.access-appearance-controls {
+  margin-bottom: 8px;
+}
+
+body.dark-mode {
+  color-scheme: dark;
+  --lime: #3d4a2d;
+  --white: #211e28;
+  --gray: #c1bbc8;
+  --black: #f7f4fb;
+  --lilac: #42324a;
+  --lavender: #302a3a;
+  --primary: #c6a5ff;
+  --primary-hover: #d7c3ff;
+  --primary-soft: #332941;
+  --bg: #14121a;
+  --surface: #211e28;
+  --ink: #f4f0f8;
+  --muted: #c0b9ca;
+  --border: rgba(255, 255, 255, 0.15);
+  --border-strong: rgba(255, 255, 255, 0.32);
+}
+
+body.dark-mode .topbar {
+  background: rgba(20, 18, 26, 0.94);
+}
+
+body.dark-mode .bottom-nav {
+  background: rgba(33, 30, 40, 0.96);
+}
+
+body.dark-mode .access-shell {
+  background: radial-gradient(ellipse at 50% 0, #30243f 0, var(--bg) 60%);
+}
+
+body.dark-mode .login-brand {
+  color: var(--ink);
+}
+
+body.dark-mode .access-form,
+body.dark-mode .profile-menu,
+body.dark-mode .profile-dialog {
+  background: var(--surface);
+}
+
+body.dark-mode .access-form input,
+body.dark-mode .access-form select {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+body.dark-mode .access-form input:focus,
+body.dark-mode .access-form select:focus {
+  outline-color: var(--primary);
+}
+
+body.dark-mode .avatar-option,
+body.dark-mode .access-form .interest-grid .habit {
+  background: var(--lavender);
+  color: var(--ink);
+}
+
+body.dark-mode .access-primary {
+  background: #62428b;
+  color: #fff;
+}
+
+body.dark-mode .access-primary:hover {
+  background: #74519f;
+}
+
+body.dark-mode .access-secondary {
+  border-color: #705b8b;
+}
+
+body.dark-mode .access-error {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #391c26;
+  color: #ffb1c0;
+}
+
+body.dark-mode .notification-card,
+body.dark-mode .protect-card {
+  background: #201c2a;
+  border-color: var(--border);
+}
+
+body.dark-mode .notification-meta {
+  background: #372a49;
+  color: #decaff;
+}
+
+body.dark-mode .protect-status {
+  background: #183021;
+  color: #b6f0c2;
+}
+
+body.dark-mode .reported-link {
+  background: #3f202a;
+  color: #ffb0bf;
+}
+
+body.dark-mode .heart-action[aria-pressed="true"] {
+  background: #3a2431;
+  border-color: #80536a;
+  color: #ff9abb;
+}
+
+body.dark-mode .profile-toggle.guest,
+body.dark-mode .profile-heading.guest {
+  color: #ff9cae;
+}
+
+body.dark-mode .lila-bubble {
+  background: #312b3a;
+  color: var(--ink);
+}
+
+body.dark-mode .lila-bubble.user {
+  background: #593694;
+  color: #fff;
+}
+
+body.dark-mode .lila-choices button {
+  border-color: #725a91;
+  background: var(--surface);
+  color: #decaff;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #c1bbc8;
+  opacity: 1;
+}
+
+body.high-contrast {
+  color-scheme: light;
+  --lime: #fff;
+  --white: #fff;
+  --gray: #000;
+  --black: #000;
+  --lilac: #fff;
+  --lavender: #fff;
+  --primary: #000;
+  --primary-hover: #000;
+  --primary-soft: #fff;
+  --bg: #fff;
+  --surface: #fff;
+  --ink: #000;
+  --muted: #111;
+  --border: #000;
+  --border-strong: #000;
+}
+
+body.high-contrast .topbar,
+body.high-contrast .bottom-nav,
+body.high-contrast .access-shell {
+  background: #fff;
+}
+
+body.high-contrast .access-form,
+body.high-contrast .profile-menu,
+body.high-contrast .profile-dialog,
+body.high-contrast .story-card,
+body.high-contrast .ai-workspace,
+body.high-contrast .protect-card,
+body.high-contrast .notification-card,
+body.high-contrast .lila-chat {
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+}
+
+body.high-contrast .access-form input,
+body.high-contrast .access-form select,
+body.high-contrast input,
+body.high-contrast textarea,
+body.high-contrast select {
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+}
+
+body.high-contrast .btn-primary,
+body.high-contrast .access-primary,
+body.high-contrast .lila-form button,
+body.high-contrast .community-tabs button[aria-selected="true"] {
+  border: 2px solid #000;
+  background: #000;
+  color: #fff;
+}
+
+body.high-contrast .btn-secondary,
+body.high-contrast .access-secondary,
+body.high-contrast .btn-utility,
+body.high-contrast .pill-btn {
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+}
+
+body.high-contrast .tag-pill,
+body.high-contrast .tag-lime {
+  border: 2px solid #000;
+  background: #ff0;
+  color: #000;
+}
+
+body.high-contrast .ai-hero-card,
+body.high-contrast .empathy-box,
+body.high-contrast .warning-panel,
+body.high-contrast .access-urgent,
+body.high-contrast .risk-preview,
+body.high-contrast .protect-status,
+body.high-contrast .lila-verdict,
+body.high-contrast .notification-meta {
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+}
+
+body.high-contrast .lila-bubble,
+body.high-contrast .lila-bubble.user {
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+}
+
+body.high-contrast .reported-link,
+body.high-contrast .heart-action[aria-pressed="true"] {
+  border: 2px solid #000;
+  background: #ff0;
+  color: #000;
+}
+
+body.high-contrast .profile-toggle.guest,
+body.high-contrast .profile-heading.guest,
+body.high-contrast .access-error {
+  color: #000;
+}
+
+body.high-contrast :focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #ff0;
+}
+
+body.high-contrast a {
+  color: #000;
+  text-decoration: underline;
+}
+
+body.high-contrast input::placeholder,
+body.high-contrast textarea::placeholder {
+  color: #333;
+  opacity: 1;
+}
+
+body.dark-mode.high-contrast {
+  color-scheme: dark;
+  --lime: #000;
+  --white: #000;
+  --gray: #fff;
+  --black: #fff;
+  --lilac: #000;
+  --lavender: #000;
+  --primary: #ff0;
+  --primary-hover: #ff0;
+  --primary-soft: #000;
+  --bg: #000;
+  --surface: #000;
+  --ink: #fff;
+  --muted: #fff;
+  --border: #fff;
+  --border-strong: #fff;
+}
+
+body.dark-mode.high-contrast .topbar,
+body.dark-mode.high-contrast .bottom-nav,
+body.dark-mode.high-contrast .access-shell {
+  background: #000;
+}
+
+body.dark-mode.high-contrast .access-form,
+body.dark-mode.high-contrast .profile-menu,
+body.dark-mode.high-contrast .profile-dialog,
+body.dark-mode.high-contrast .story-card,
+body.dark-mode.high-contrast .ai-workspace,
+body.dark-mode.high-contrast .protect-card,
+body.dark-mode.high-contrast .notification-card,
+body.dark-mode.high-contrast .lila-chat {
+  border: 2px solid #fff;
+  background: #000;
+  color: #fff;
+}
+
+body.dark-mode.high-contrast .access-form input,
+body.dark-mode.high-contrast .access-form select,
+body.dark-mode.high-contrast input,
+body.dark-mode.high-contrast textarea,
+body.dark-mode.high-contrast select {
+  border: 2px solid #fff;
+  background: #000;
+  color: #fff;
+}
+
+body.dark-mode.high-contrast .btn-primary,
+body.dark-mode.high-contrast .access-primary,
+body.dark-mode.high-contrast .lila-form button,
+body.dark-mode.high-contrast .community-tabs button[aria-selected="true"] {
+  border: 2px solid #ff0;
+  background: #ff0;
+  color: #000;
+}
+
+body.dark-mode.high-contrast .btn-secondary,
+body.dark-mode.high-contrast .access-secondary,
+body.dark-mode.high-contrast .btn-utility,
+body.dark-mode.high-contrast .pill-btn {
+  border: 2px solid #fff;
+  background: #000;
+  color: #fff;
+}
+
+body.dark-mode.high-contrast .tag-pill,
+body.dark-mode.high-contrast .tag-lime {
+  border: 2px solid #ff0;
+  background: #000;
+  color: #ff0;
+}
+
+body.dark-mode.high-contrast .ai-hero-card,
+body.dark-mode.high-contrast .empathy-box,
+body.dark-mode.high-contrast .warning-panel,
+body.dark-mode.high-contrast .access-urgent,
+body.dark-mode.high-contrast .risk-preview,
+body.dark-mode.high-contrast .protect-status,
+body.dark-mode.high-contrast .lila-verdict,
+body.dark-mode.high-contrast .notification-meta,
+body.dark-mode.high-contrast .lila-bubble,
+body.dark-mode.high-contrast .lila-bubble.user {
+  border: 2px solid #fff;
+  background: #000;
+  color: #fff;
+}
+
+body.dark-mode.high-contrast .reported-link,
+body.dark-mode.high-contrast .heart-action[aria-pressed="true"] {
+  border: 2px solid #ff0;
+  background: #000;
+  color: #ff0;
+}
+
+body.dark-mode.high-contrast .profile-toggle.guest,
+body.dark-mode.high-contrast .profile-heading.guest,
+body.dark-mode.high-contrast .access-error {
+  color: #fff;
+}
+
+body.dark-mode.high-contrast :focus-visible {
+  outline: 3px solid #ff0;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #000;
+}
+
+body.dark-mode.high-contrast a {
+  color: #ff0;
+  text-decoration: underline;
+}
+
+body.dark-mode.high-contrast input::placeholder,
+body.dark-mode.high-contrast textarea::placeholder {
+  color: #fff;
+  opacity: 1;
 }
