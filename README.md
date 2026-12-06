@@ -155,7 +155,7 @@ Antes de iniciar o servidor, configure a chave de API e, se desejar manter as se
 
 ```powershell
 $env:GEMINI_API_KEY = "SUA_CHAVE_GEMINI"
-$env:AMPARA_SECRET_KEY = "SUA_CHAVE_SECRETA_FORTE"
+$env:ALERTA_LILA_KEY = "SUA_CHAVE_SECRETA_FORTE"
 ```
 
 **Linux ou macOS:**
